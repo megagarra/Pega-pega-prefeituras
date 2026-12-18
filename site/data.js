@@ -31,8 +31,8 @@ window.CIDADES = [
     relatorios: [{
       lua: 'Publicidade 2026',
       titulo: 'Publicidade 2026',
-      fonte: 'Dois contratos de 2026 com a agência Vargon Comunicação: um da Prefeitura e um da Câmara.',
-      cobertura: 'Verificado em dezembro/2026; pagamentos até outubro/2026',
+      fonte: 'Dois contratos de 2026 com a agência Vargon Comunicação, um da Prefeitura e um da Câmara. Fontes: Portal da Transparência da Prefeitura (contratos e empenhos), Portal da Transparência da Câmara Municipal e PNCP.',
+      cobertura: 'Verificado em dezembro/2026; cobertura até outubro/2026, coleta em 14/12/2026',
       estagios: {
         contratado: 2600000, contratadoTxt: 'R$ 2,6 mi',
         pago: 1236769.19, pagoTxt: 'R$ 1.236.769,19', pagoAte: 'até out/2026',
@@ -58,8 +58,8 @@ window.CIDADES = [
       {
         lua: 'Combustível 2026',
         titulo: 'Combustível da frota em 2026',
-        fonte: 'Portal da transparência municipal, abastecimentos de 2026.',
-        cobertura: 'Ano de 2026 conforme publicado no portal',
+        fonte: 'Portal da Transparência da Prefeitura de Conceição do Canindé, abastecimentos de 2026.',
+        cobertura: 'Coleta em dezembro/2026; empenhos até 31/10/2026',
         estrelas: [
           { t: 'R$ 72.152', d: 'Hilux do prefeito no ano' },
           { t: '9.053 litros', d: 'em 181 abastecimentos' },
@@ -76,7 +76,7 @@ window.CIDADES = [
       {
         lua: 'Décimo terceiro',
         titulo: 'Décimo terceiro dos servidores',
-        fonte: 'Portal da transparência municipal. Empenhos publicados até 31/10/2026; dezembro/2026 ainda não publicado.',
+        fonte: 'Portal da Transparência da Prefeitura de Conceição do Canindé. Empenhos publicados até 31/10/2026; dezembro/2026 ainda não publicado.',
         cobertura: 'Verificado em 18/12/2026',
         estrelas: [
           { t: 'R$ 452.737', d: 'empenhados em adiantamentos' },
