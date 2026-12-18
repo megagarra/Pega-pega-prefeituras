@@ -14,3 +14,6 @@ Este repositório é público e guarda somente material provado e liberado para 
 
 ## Como participar
 Qualquer pessoa pode ler. Quem tiver um achado com documento oficial pode enviar ao mantenedor, que confere a fonte antes de publicar. Assistentes de IA (Muse, GPT, Claude ou outro) podem ler este repositório pela URL e seguir as instruções em INSTRUCOES-PARA-AS-IAS.md.
+
+## Site
+A pasta `site/` tem o mapa interativo: cada planeta é uma prefeitura e as luas são os relatórios publicados. Os dados ficam em `site/data.js` e só podem repetir o que já está nos relatórios de `cidades/`.
