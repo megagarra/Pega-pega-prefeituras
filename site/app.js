@@ -130,7 +130,7 @@
 
   function overviewCam() {
     const pts = items.map(it => ({ x: it.wx, y: it.wy }));
-    const area = mobile ? { x: 0, y: 240, w: W, h: H - 400 } : { x: W * 0.22, y: 90, w: W * 0.56, h: H - 180 };
+    const area = mobile ? { x: 0, y: 240, w: W, h: H - 400 } : { x: W * 0.22, y: 90, w: W * 0.56, h: H - 240 };
     return fit(pts, mobile ? 0.3 : 0.24, area);
   }
   function regionCam(id) {
@@ -437,7 +437,7 @@
       g.restore();
     }
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    routeEl.classList.toggle('l', mx > W * 0.45);
+    routeEl.classList.toggle('l', mx > W * 0.55);
     routeEl.style.transform = `translate3d(${mx.toFixed(1)}px,${my.toFixed(1)}px,0)`;
     routeEl.style.opacity = (routeT >= 1 && view !== 'city' ? vis : 0).toFixed(2);
   }
