@@ -1,9 +1,11 @@
 // Dados públicos já conferidos e publicados em cidades/*/relatorios.
+// Para pôr uma prefeitura nova no mapa: nome, uf, lat e lon reais; regiao junta cidades vizinhas
+// num aglomerado; rotulo ('l' ou 'r') escolhe o lado do nome quando os planetas ficam próximos.
 // Regra: só entra aqui o que já está num relatório publicado do repositório.
 // Cada relatório cita a fonte oficial e a data de cobertura.
 window.CIDADES = [
   {
-    id: 'franco-da-rocha', nome: 'Franco da Rocha', uf: 'SP', tema: 'franco', alerta: null,
+    id: 'franco-da-rocha', nome: 'Franco da Rocha', uf: 'SP', lat: -23.3217, lon: -46.7266, rotulo: 'l', regiao: 'norte-sp', tema: 'franco', alerta: null,
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/franco-da-rocha/',
     relatorios: [{
       lua: 'Campanha × folha',
@@ -26,7 +28,7 @@ window.CIDADES = [
     }]
   },
   {
-    id: 'francisco-morato', nome: 'Francisco Morato', uf: 'SP', tema: 'morato', alerta: 'amarelo',
+    id: 'francisco-morato', nome: 'Francisco Morato', uf: 'SP', lat: -23.2817, lon: -46.7453, rotulo: 'r', regiao: 'norte-sp', tema: 'morato', alerta: 'amarelo',
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/francisco-morato/',
     relatorios: [{
       lua: 'Publicidade 2026',
@@ -52,7 +54,7 @@ window.CIDADES = [
     }]
   },
   {
-    id: 'conceicao-do-caninde', nome: 'Conceição do Canindé', uf: 'PI', tema: 'caninde', alerta: null,
+    id: 'conceicao-do-caninde', nome: 'Conceição do Canindé', uf: 'PI', lat: -7.8756, lon: -41.5939, regiao: null, tema: 'caninde', alerta: null,
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/conceicao-do-caninde/',
     relatorios: [
       {
@@ -93,7 +95,28 @@ window.CIDADES = [
       }
     ]
   },
-  { id: 'caieiras', nome: 'Caieiras', uf: 'SP', tema: 'caieiras', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/', relatorios: [] },
-  { id: 'cajamar', nome: 'Cajamar', uf: 'SP', tema: 'cajamar', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/', relatorios: [] },
-  { id: 'mairipora', nome: 'Mairiporã', uf: 'SP', tema: 'mairi', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/', relatorios: [] }
+  { id: 'caieiras', nome: 'Caieiras', uf: 'SP', lat: -23.3644, lon: -46.7408, rotulo: 'r', regiao: 'norte-sp', tema: 'caieiras', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/', relatorios: [] },
+  { id: 'cajamar', nome: 'Cajamar', uf: 'SP', lat: -23.3556, lon: -46.8769, rotulo: 'l', regiao: 'norte-sp', tema: 'cajamar', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/', relatorios: [] },
+  { id: 'mairipora', nome: 'Mairiporã', uf: 'SP', lat: -23.3189, lon: -46.5869, rotulo: 'r', regiao: 'norte-sp', tema: 'mairi', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/', relatorios: [] }
+];
+
+// Região do mapa: as cinco prefeituras da Grande SP ficam juntas, perto de Jundiaí.
+window.REGIOES = [
+  { id: 'norte-sp', nome: 'Norte da Grande São Paulo', sub: 'perto de Jundiaí' }
+];
+
+// Pontos de referência do mapa (não são prefeituras fiscalizadas aqui).
+window.REFERENCIAS = [
+  { nome: 'Jundiaí', lat: -23.1864, lon: -46.8842, perto: true },
+  { nome: 'São Paulo', lat: -23.5505, lon: -46.6333, perto: true },
+  { nome: 'Teresina', lat: -5.0892, lon: -42.8019 },
+  { nome: 'Brasília', lat: -15.7939, lon: -47.8828 },
+  { nome: 'Belo Horizonte', lat: -19.9167, lon: -43.9345 },
+  { nome: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 },
+  { nome: 'Salvador', lat: -12.9777, lon: -38.5016 }
+];
+
+window.ESTADOS = [
+  { nome: 'Piauí', lat: -9.4, lon: -43.2 },
+  { nome: 'São Paulo', lat: -22.3, lon: -48.6 }
 ];

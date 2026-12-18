@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070A1F">
-<title>Pega-pega Prefeituras: o universo das prefeituras</title>
+<title>Pega-pega Prefeituras: o mapa das prefeituras</title>
 <meta name="description" content="Fiscalização cidadã de prefeituras com dados oficiais públicos. Cada planeta é uma prefeitura.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,15 +17,13 @@
 
 <header class="top">
   <a class="mark" href="#/"><span class="orb" aria-hidden="true"></span><span>Pega-pega Prefeituras</span></a>
-  <nav class="crumb" aria-label="Você está em">
-    <a href="#/">Universo</a><span class="sep" aria-hidden="true">/</span><b id="crumbCity"></b>
-  </nav>
+  <nav class="crumb" id="crumb" aria-label="Você está em"></nav>
   <a class="how" href="https://github.com/megagarra/Pega-pega-prefeituras/blob/main/regras.md">Como conferimos</a>
 </header>
 
 <section class="intro">
-  <h1>O universo das prefeituras</h1>
-  <p>Cada planeta é uma prefeitura. Toque num planeta para ver o que já foi conferido em fonte oficial.</p>
+  <h1>O mapa das prefeituras</h1>
+  <p>Cada planeta é uma prefeitura, no lugar onde ela fica de verdade. Arraste, dê zoom e toque num planeta para ver o que já foi conferido em fonte oficial.</p>
 </section>
 
 <section class="citytitle" aria-live="polite">
@@ -36,7 +34,15 @@
 <main id="stage" aria-label="Prefeituras"></main>
 <svg id="links" aria-hidden="true"></svg>
 
-<button id="back" class="back" type="button">Voltar ao universo</button>
+<button id="back" class="back" type="button">Voltar ao mapa</button>
+
+<nav class="chips" id="chips" aria-label="Prefeituras desta região"></nav>
+
+<div class="zoomctl" role="group" aria-label="Zoom do mapa">
+  <button id="zin" type="button" aria-label="Aproximar">+</button>
+  <button id="zout" type="button" aria-label="Afastar">−</button>
+  <button id="zall" type="button" class="all">Ver tudo</button>
+</div>
 
 <aside id="panel" class="panel" aria-label="Dados da prefeitura">
   <div class="grab" aria-hidden="true"></div>
@@ -44,9 +50,9 @@
 </aside>
 
 <div class="legend" aria-label="Legenda">
-  <span><i class="lg amarelo"></i>Alerta amarelo</span>
-  <span><i class="lg vermelho"></i>Alerta vermelho</span>
-  <span><i class="lg vazio"></i>Sem relatório publicado</span>
+  <span><i class="lg amarelo"></i><em>Alerta </em>amarelo</span>
+  <span><i class="lg vermelho"></i><em>Alerta </em>vermelho</span>
+  <span><i class="lg vazio"></i>Sem relatório<em> publicado</em></span>
 </div>
 
 <noscript><p class="nojs">Este mapa precisa de JavaScript. Os relatórios estão na pasta <a href="https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades">cidades</a>.</p></noscript>
