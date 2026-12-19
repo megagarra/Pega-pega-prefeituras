@@ -7,3 +7,7 @@
 5. Nada de nome, CPF ou contato de denunciante neste repositório.
 6. Só entra aqui o que estiver provado e liberado para publicação.
 7. Ninguém protocola denúncia em nome do grupo sem aprovação do mantenedor.
+
+## Sincronização com os espaços
+
+Tudo que está nos espaços de fiscalização das prefeituras fica obrigatoriamente neste repositório, inclusive o que entrar de novo (ordem de Alexandre, 19/12/2026). Material novo num espaço só está entregue quando também estiver aqui, sem dado pessoal nem denunciante.
