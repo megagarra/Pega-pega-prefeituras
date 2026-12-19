@@ -241,6 +241,9 @@ body.lendo .zoom, body.lendo .escala { display: none; }
 .nivel.n-contrato { background: transparent; box-shadow: inset 0 0 0 1.5px var(--branco); color: var(--branco); }
 .legenda-mapa { position: fixed; z-index: 10; right: 22px; bottom: 46px; max-width: 330px; padding: 9px 11px; background: rgba(0, 0, 0, .55); font-size: 12.5px; line-height: 1.4; color: #d0d1d2; }
 .legenda-mapa p + p { margin-top: 4px; color: var(--cinza); }
+.legenda-botao { display: none; padding: 6px 10px; font: 600 13px/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+.legenda-botao::after { content: ' +'; color: var(--cinza); }
+.legenda-mapa.aberta .legenda-botao::after { content: ' −'; }
 .legenda-mapa i { display: inline-block; width: 9px; height: 9px; margin: 0 5px 0 0; border-radius: 50%; background: #8e9195; box-shadow: 0 0 0 1.5px #000; vertical-align: -.5px; }
 .legenda-mapa i:not(:first-child) { margin-left: 8px; }
 .legenda-mapa .n-vermelho { background: var(--vermelho); }
@@ -320,7 +323,10 @@ body.lendo .legenda-mapa { display: none; }
   .abas { margin: 16px 0 12px; }
   .zoom { display: none; }
   .escala { display: none; }
-  .legenda-mapa { left: 10px; right: auto; top: calc(var(--topo) + 8px); bottom: auto; max-width: 250px; font-size: 11.5px; padding: 6px 8px; }
+  .legenda-mapa { left: 10px; right: auto; top: calc(var(--topo) + 8px); bottom: auto; max-width: 260px; font-size: 11.5px; padding: 0; background: rgba(0, 0, 0, .72); }
+  .legenda-botao { display: block; }
+  .legenda-corpo { display: none; padding: 0 9px 8px; }
+  .legenda-mapa.aberta .legenda-corpo { display: block; }
   .tag .caixa { font-size: 12px; }
   .tag.dado .caixa b { font-size: 17px; }
   .semgl { inset: var(--topo) 0 40% 0; }

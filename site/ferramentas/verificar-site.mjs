@@ -5,6 +5,9 @@
 //   - cada relatório cidades/<id>/relatorios/*.md aparece em "arquivo"
 //     (só resumo-inicial.md, que é texto de abertura, fica de fora);
 //   - cada arquivo de cidades/<id>/dados/ aparece em "dados";
+//   - qualquer outro arquivo dentro de cidades/<id>/ (uma base de dados numa
+//     pasta nova, por exemplo) aparece no site; ficam de fora só o README.md da
+//     cidade, alertas-publicos.md e .gitkeep;
 //   - cada arquivo de cruzamentos/ (menos README.md) aparece no site;
 //   - alerta em alertas-publicos.md (título "## Amarelo …", "## Vermelho …")
 //     aparece no mapa com o mesmo nível;
@@ -67,6 +70,9 @@ for (const f of arquivos) {
     if (!refs.arquivo.has(f)) erros.push(`${f} não está no site: ponha num relatório de site/data.js em "arquivo".`);
   } else if (p[0] === 'cidades' && p[2] === 'dados' && p.length >= 4 && p.at(-1) !== '.gitkeep') {
     if (!refs.dados.has(f)) erros.push(`${f} não está no site: ponha no relatório correspondente de site/data.js em "dados".`);
+  } else if (p[0] === 'cidades' && p.length >= 3 && p.at(-1) !== '.gitkeep' && p.at(-1) !== 'resumo-inicial.md'
+    && !(p.length === 3 && (p[2] === 'README.md' || p[2] === 'alertas-publicos.md'))) {
+    if (!refs.todos.has(f)) erros.push(`${f} não está no site: ligue o arquivo a um relatório ou base de site/data.js (base.arquivos).`);
   } else if (p[0] === 'cruzamentos' && p.length >= 2 && p.at(-1) !== 'README.md' && p.at(-1) !== '.gitkeep') {
     if (!refs.todos.has(f)) erros.push(`${f} não está no site: ligue o cruzamento a um relatório em site/data.js.`);
   }

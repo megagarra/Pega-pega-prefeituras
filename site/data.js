@@ -122,6 +122,56 @@ window.CIDADES = [
       tipo: 'Verificação',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/metodo-conceicao-diarias-combustivel-frota-2026-12-13.md'
     }, {
+      curto: 'Eleições',
+      titulo: 'Eleições para vereador: 2016, 2020 e 2024',
+      fonte: 'Dados abertos do Tribunal Superior Eleitoral (TSE): candidaturas (consulta_cand), votos por município e zona (votacao_candidato_munzona) e votos por seção (votacao_secao) de 2016, 2020 e 2024. Município TSE 64297, cargo vereador, 1º turno.',
+      cobertura: 'Arquivos do TSE baixados em 19/12/2026',
+      fatos: [
+        { v: '627', d: 'candidaturas nas três eleições, de 492 pessoas diferentes.' },
+        { v: '35', d: 'vereadores eleitos: 11 em 2016, 11 em 2020 e 13 em 2024.' },
+        { v: '8 de 11', d: 'vereadores de 2020 se reelegeram em 2024; em 2020 tinham sido 4 de 11.' },
+        { v: '66.618', d: 'votos nominais válidos para vereador em 2024, em 33 locais de votação.' }
+      ],
+      limite: 'São votos e candidaturas, não dizem nada sobre a conduta de candidato ou eleito. Em 9 candidaturas de 2016 e 2020 a soma das seções não bate com o total válido do TSE; a diferença está registrada, não corrigida. Votos de legenda, branco e nulo ficam separados. Os locais de votação não têm coordenadas na fonte, por isso não aparecem no mapa.',
+      tipo: 'Base de dados',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/inteligencia-eleitoral/README.md',
+      base: {
+        pasta: 'cidades/franco-da-rocha/inteligencia-eleitoral/',
+        arquivos: [
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/resumo.json', sobre: 'Números gerais de cada eleição, conferidos.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/candidaturas.csv', sobre: 'Todas as candidaturas: votos, posição, situação, partido, coligação ou federação.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/candidatos.csv', sobre: 'Uma linha por pessoa, juntando as três eleições.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/historico_candidatos.csv', sobre: 'Votos de cada pessoa em 2016, 2020 e 2024 e o crescimento entre elas.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/votos_por_local.csv', sobre: 'Votos de cada candidatura em cada escola ou local de votação.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/top10_por_local.csv', sobre: 'As 10 candidaturas mais votadas em cada local.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/dossie_top5_escolas_por_candidatura.csv', sobre: 'Os 5 locais com mais votos de cada candidatura.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/indice_concentracao.csv', sobre: 'Quanto os votos de cada candidatura se concentram em poucos locais.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/locais_votacao.csv', sobre: 'Locais de votação: nome, endereço, zona e número de seções.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/partidos_por_ano.csv', sobre: 'Votos e eleitos por partido em cada eleição.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/partidos_por_local.csv', sobre: 'Votos por partido em cada local.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/votos_legenda_branco_nulo.csv', sobre: 'Votos de legenda, brancos e nulos.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/renovacao_camara.csv', sobre: 'Quantos vereadores foram reeleitos e quantos entraram.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/novos_2024.csv', sobre: 'Candidaturas de 2024 sem disputa nas eleições anteriores.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/nao_disputaram_2024.csv', sobre: 'Quem disputou antes e não concorreu em 2024.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_top50_2016.csv', sobre: 'As 50 candidaturas mais votadas em 2016.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_top50_2020.csv', sobre: 'As 50 candidaturas mais votadas em 2020.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_top50_2024.csv', sobre: 'As 50 candidaturas mais votadas em 2024.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_eleitos_2016.csv', sobre: 'Eleitos em 2016, por votos.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_eleitos_2020.csv', sobre: 'Eleitos em 2020, por votos.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_eleitos_2024.csv', sobre: 'Eleitos em 2024, por votos.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_expressivos_nao_eleitos_2016.csv', sobre: 'As 30 mais votadas que não se elegeram em 2016.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_expressivos_nao_eleitos_2020.csv', sobre: 'As 30 mais votadas que não se elegeram em 2020.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/ranking_expressivos_nao_eleitos_2024.csv', sobre: 'As 30 mais votadas que não se elegeram em 2024.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/validacao_totais.csv', sobre: 'Conferência: soma das seções contra o total do TSE, por candidatura.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/candidaturas.json', sobre: 'Candidaturas, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/candidatos.json', sobre: 'Pessoas, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/historico_candidatos.json', sobre: 'Histórico de votos, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/indice_concentracao.json', sobre: 'Concentração dos votos, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/locais.json', sobre: 'Locais de votação, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/partidos_por_ano.json', sobre: 'Partidos por ano, em JSON.' }
+        ]
+      }
+    }, {
       curto: 'Espaço completo',
       titulo: 'Espaço de fiscalização completo',
       fonte: 'Exportação completa do espaço de fiscalização de Franco da Rocha: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',

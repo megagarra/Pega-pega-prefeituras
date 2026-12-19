@@ -714,7 +714,7 @@ function detalheHTML(c, i) {
   if (r.alerta) h += `<p class="caixa-alerta ${r.alerta.nivel}"><b>Alerta ${esc(r.alerta.nivel)}.</b> ${esc(r.alerta.texto)}</p>`;
   h += `<div class="nao-prova"><h2>O que isto não prova</h2><p>${esc(r.limite)}</p></div>
     <dl class="meta"><dt>Fonte</dt><dd>${esc(r.fonte)}</dd><dt>Cobertura</dt><dd>${esc(r.cobertura)}</dd></dl>
-    <div class="acoes"><button class="botao" data-ir="#/${c.id}/${i + 1}/ler">${r.tipo === ESPACO ? 'Abrir o espaço' : 'Ler o relatório'}</button>${r.dados ? `<button class="botao sec" data-ir="#/${c.id}/${i + 1}/dados">Ver a planilha</button>` : ''}</div>
+    <div class="acoes"><button class="botao" data-ir="#/${c.id}/${i + 1}/ler">${r.tipo === ESPACO ? 'Abrir o espaço' : r.base ? 'Abrir a base' : 'Ler o relatório'}</button>${r.dados ? `<button class="botao sec" data-ir="#/${c.id}/${i + 1}/dados">Ver a planilha</button>` : ''}</div>
     <a class="externo" href="${r.arquivo}" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a>`;
   if (n > 1) {
     const ant = i > 0 ? c.relatorios[i - 1] : null, prox = i < n - 1 ? c.relatorios[i + 1] : null;
@@ -873,6 +873,204 @@ function csvHTML(txt) {
     <div class="tabela"><table><thead><tr>${cab.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead>
     <tbody>${corpo.map(l => `<tr>${l.map((x, j) => `<td${j === col ? ' class="num"' : ''}>${esc(br(x, j))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+// ---------- Base de dados: eleições para vereador ----------
+function lerCSV(txt) {
+  const linhas = [];
+  let linha = [], cel = '', aspas = false;
+  const t = txt.replace(/\r/g, '');
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (aspas) {
+      if (ch === '"' && t[i + 1] === '"') { cel += '"'; i++; }
+      else if (ch === '"') aspas = false;
+      else cel += ch;
+    } else if (ch === '"') aspas = true;
+    else if (ch === ',') { linha.push(cel); cel = ''; }
+    else if (ch === '\n') { linha.push(cel); linhas.push(linha); linha = []; cel = ''; }
+    else cel += ch;
+  }
+  if (cel || linha.length) { linha.push(cel); linhas.push(linha); }
+  const [cab, ...corpo] = linhas;
+  return corpo.filter(l => l.length > 1).map(l => Object.fromEntries(cab.map((k, j) => [k, l[j] ?? ''])));
+}
+const cacheBase = new Map();
+const baseArq = (base, nome) => {
+  const p = base.pasta + nome;
+  if (!cacheBase.has(p)) cacheBase.set(p, baixar(p).then(t => (p.endsWith('.json') ? JSON.parse(t) : lerCSV(t))).catch(e => { cacheBase.delete(p); throw e; }));
+  return cacheBase.get(p);
+};
+const nBR = v => Number(v).toLocaleString('pt-BR');
+const pctBR = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+const MINUSC = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+const nomeProprio = s => String(s).toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, (m, w, i) => (i ? w.toLowerCase() : w));
+const eleito = c => /^ELEITO/.test(c.situacao_totalizacao);
+const SITUACAO = { 'ELEITO POR QP': 'eleito por quociente partidário', 'ELEITO POR MÉDIA': 'eleito por média', SUPLENTE: 'suplente', 'NÃO ELEITO': 'não eleito' };
+const situacao = c => SITUACAO[c.situacao_totalizacao] || 'sem votos computados';
+const ANOS = ['2016', '2020', '2024'];
+const eleicao = { ano: '2024', d: null };
+
+async function renderBase(c, r, corpo, chave) {
+  const b = r.base;
+  try {
+    const [cands, partidos, renov, resumo, locais, outros] = await Promise.all(
+      ['csv/candidaturas.csv', 'csv/partidos_por_ano.csv', 'csv/renovacao_camara.csv', 'resumo.json', 'csv/locais_votacao.csv', 'csv/votos_legenda_branco_nulo.csv'].map(n => baseArq(b, n)));
+    if (leitorChave !== chave) return;
+    eleicao.d = { b, cands, partidos, renov, resumo, locais, outros };
+  } catch {
+    if (leitorChave !== chave) return;
+    corpo.innerHTML = `<p class="lead">Não deu para abrir a base aqui. Os arquivos continuam no GitHub.</p><a class="botao" href="${esc(r.arquivo)}" target="_blank" rel="noopener">Abrir a pasta no GitHub</a>`;
+    return;
+  }
+  corpo.classList.add('base');
+  corpo.innerHTML = `<div class="nao-prova"><h2>O que isto não prova</h2><p>${esc(r.limite)}</p></div>
+    <div class="anos" role="group" aria-label="Escolher a eleição">${ANOS.map(a => `<button data-ano="${a}" aria-pressed="${a === eleicao.ano}">${a}</button>`).join('')}</div>
+    <div id="baseAno"></div>
+    <h2 id="sec-cand" class="sec">Procurar candidato</h2>
+    <p class="nota-base">Todas as ${nBR(eleicao.d.cands.length)} candidaturas das três eleições. Escreva parte do nome de urna ou do nome completo.</p>
+    <input id="buscaCand" class="busca" type="search" placeholder="Nome do candidato" autocomplete="off" aria-label="Procurar candidato pelo nome">
+    <div id="resCand" aria-live="polite"></div>
+    <h2 id="sec-arq" class="sec">Arquivos da base <span>${b.arquivos.length + 1}</span></h2>
+    <p class="nota-base">Tudo o que está nesta base, como saiu da conferência. Cada arquivo abre no GitHub.</p>
+    <ul class="arquivos">
+      <li><a href="${esc(r.arquivo)}" target="_blank" rel="noopener">README.md</a><span>Fontes, cobertura conferida, validação e limites.</span></li>
+      ${b.arquivos.map(a => `<li><a href="https://github.com/megagarra/Pega-pega-prefeituras/blob/main/${esc(a.caminho)}" target="_blank" rel="noopener">${esc(a.caminho.slice(b.pasta.length))}</a><span>${esc(a.sobre)}</span></li>`).join('')}
+    </ul>`;
+  const nav = leitor.querySelector('.leitor-secoes');
+  nav.innerHTML = [['sec-camara', 'Câmara eleita'], ['sec-partidos', 'Partidos'], ['sec-locais', 'Locais de votação'], ['sec-cand', 'Procurar candidato'], ['sec-arq', 'Arquivos']]
+    .map(([id, n]) => `<button data-alvo="${id}">${n}</button>`).join('');
+  nav.hidden = false;
+  desenharAno();
+  corpo.addEventListener('click', e => {
+    const bt = e.target.closest('button');
+    if (!bt) return;
+    if (bt.dataset.ano) { eleicao.ano = bt.dataset.ano; corpo.querySelectorAll('[data-ano]').forEach(x => x.setAttribute('aria-pressed', x === bt)); desenharAno(); }
+    else if (bt.dataset.cand) abrirCandidato(bt);
+  });
+  corpo.addEventListener('change', e => { if (e.target.id === 'localSel') desenharLocal(e.target.value); });
+  corpo.addEventListener('input', e => { if (e.target.id === 'buscaCand') buscarCand(e.target.value); });
+}
+
+function desenharAno() {
+  const { cands, partidos, renov, resumo, locais, outros } = eleicao.d, ano = eleicao.ano;
+  const doAno = cands.filter(x => x.ano === ano);
+  const eleitos = doAno.filter(eleito).sort((a, b) => b.votos_nominais - a.votos_nominais);
+  const anterior = ANOS[ANOS.indexOf(ano) - 1];
+  const eleitosAntes = anterior ? new Set(cands.filter(x => x.ano === anterior && eleito(x)).map(x => x.candidato_id)) : null;
+  const rv = renov.find(x => x.para === ano);
+  const brancos = outros.filter(x => x.ano === ano && x.tipo_voto === 'branco').reduce((s, x) => s + +x.votos, 0);
+  const nulos = outros.filter(x => x.ano === ano && x.tipo_voto === 'nulo').reduce((s, x) => s + +x.votos, 0);
+  const legenda = outros.filter(x => x.ano === ano && x.tipo_voto === 'legenda').reduce((s, x) => s + +x.votos, 0);
+  const maxV = eleitos.length ? +eleitos[0].votos_nominais : 1;
+  const ps = partidos.filter(x => x.ano === ano).sort((a, b) => b.votos_nominais_validos - a.votos_nominais_validos);
+  const maxP = ps.length ? +ps[0].votos_nominais_validos : 1;
+  const ls = locais.filter(x => x.ano === ano).sort((a, b) => a.nome_local.localeCompare(b.nome_local));
+  const marca = x => (eleitosAntes ? (eleitosAntes.has(x.candidato_id) ? 'reeleito' : 'novo') : '');
+
+  $('#baseAno').innerHTML = `
+    <div class="fatos fatos-base">
+      <div class="fato"><b>${nBR(resumo.candidaturas_por_ano[ano])}</b><span>candidaturas a vereador</span></div>
+      <div class="fato"><b>${eleitos.length}</b><span>cadeiras na Câmara</span></div>
+      <div class="fato"><b>${nBR(resumo.votos_validos_nominais_por_ano[ano])}</b><span>votos nominais válidos</span></div>
+      <div class="fato"><b>${resumo.locais_por_ano[ano]}</b><span>locais de votação, com ${nBR(resumo.secoes_por_ano[ano])} seções</span></div>
+    </div>
+    <p class="nota-base">Fora dos votos nominais: ${nBR(legenda)} votos de legenda (no partido), ${nBR(brancos)} brancos e ${nBR(nulos)} nulos.</p>
+
+    <h2 id="sec-camara" class="sec">Câmara eleita em ${ano} <span>${eleitos.length}</span></h2>
+    <div class="cadeiras" role="img" aria-label="${eleitos.length} cadeiras${rv ? `: ${rv.reeleitos} reeleitos e ${rv.novos_na_camara} novos` : ''}">
+      ${eleitos.map(x => `<i class="${marca(x)}" title="${esc(nomeProprio(x.nome_urna))} (${esc(x.partido_sigla)}), ${nBR(x.votos_nominais)} votos${marca(x) ? ', ' + (marca(x) === 'reeleito' ? 'reeleito' : 'novo na Câmara') : ''}"></i>`).join('')}
+    </div>
+    ${rv ? `<p class="legenda-cad"><span class="reeleito">${rv.reeleitos} reeleitos de ${anterior}</span><span class="novo">${rv.novos_na_camara} novos na Câmara</span>${rv.eleitos_de !== rv.eleitos_para ? `<span class="obs">A Câmara passou de ${rv.eleitos_de} para ${rv.eleitos_para} cadeiras.</span>` : ''}</p>`
+      : `<p class="legenda-cad"><span class="obs">2016 é a primeira eleição desta base: não há como marcar quem se reelegeu.</span></p>`}
+    <ol class="ranking">
+      ${eleitos.map((x, i) => `<li class="${marca(x)}">
+        <span class="pos">${i + 1}</span>
+        <span class="quem"><button data-cand="${esc(x.candidato_id)}">${esc(nomeProprio(x.nome_urna))}</button><small>${esc(x.partido_sigla)}, ${esc(situacao(x))}${marca(x) === 'reeleito' ? ', reeleito' : marca(x) === 'novo' ? ', novo na Câmara' : ''}</small></span>
+        <span class="vot"><b>${nBR(x.votos_nominais)}</b><small>${pctBR(x.pct_votos_validos_nominais)}</small></span>
+        <span class="trilho" aria-hidden="true"><i style="width:${(x.votos_nominais / maxV * 100).toFixed(1)}%"></i></span>
+      </li>`).join('')}
+    </ol>
+
+    <h2 id="sec-partidos" class="sec">Partidos em ${ano} <span>${ps.length}</span></h2>
+    <p class="nota-base">Votos nominais nos candidatos de cada partido. Cada quadrado é uma cadeira conquistada.</p>
+    <ol class="partidos">
+      ${ps.map(p => `<li title="${esc(p.partido_sigla)}: ${nBR(p.votos_nominais_validos)} votos, ${p.candidatos} candidatos, ${p.eleitos} eleitos">
+        <span class="sigla">${esc(p.partido_sigla)}</span>
+        <span class="trilho"><i style="width:${(p.votos_nominais_validos / maxP * 100).toFixed(1)}%"></i></span>
+        <span class="vot">${nBR(p.votos_nominais_validos)}<small>${pctBR(p.pct)}</small></span>
+        <span class="cad" aria-label="${p.eleitos} eleitos">${'<i></i>'.repeat(+p.eleitos)}</span>
+      </li>`).join('')}
+    </ol>
+
+    <h2 id="sec-locais" class="sec">Locais de votação em ${ano} <span>${ls.length}</span></h2>
+    <p class="nota-base">Escolha uma escola ou local para ver as 10 candidaturas mais votadas ali.</p>
+    <select id="localSel" class="busca" aria-label="Escolher local de votação">
+      <option value="">Escolha um local</option>
+      ${ls.map(l => `<option value="${esc(l.local_id)}">${esc(nomeProprio(l.nome_local))}</option>`).join('')}
+    </select>
+    <div id="resLocal" aria-live="polite"></div>`;
+}
+
+async function desenharLocal(id) {
+  const alvo = $('#resLocal');
+  if (!id) { alvo.innerHTML = ''; return; }
+  const l = eleicao.d.locais.find(x => x.local_id === id);
+  alvo.innerHTML = '<p class="nota-base">Abrindo…</p>';
+  try {
+    const top = (await baseArq(eleicao.d.b, 'csv/top10_por_local.csv')).filter(x => x.local_id === id).sort((a, b) => a.posicao_no_local - b.posicao_no_local);
+    if ($('#localSel')?.value !== id) return;
+    alvo.innerHTML = `<p class="nota-base">${esc(l.endereco)}. Zona ${esc(l.zona)}, ${l.secoes} seções, ${nBR(top[0]?.votos_nominais_validos_local || 0)} votos nominais válidos.</p>
+      <div class="tabela"><table><thead><tr><th>#</th><th>Candidatura</th><th>Partido</th><th class="num">Votos aqui</th><th class="num">% do local</th><th class="num">% dos votos do candidato</th></tr></thead>
+      <tbody>${top.map(x => `<tr><td>${x.posicao_no_local}</td><td><button class="link" data-cand="${esc(x.candidato_id)}">${esc(nomeProprio(x.nome_urna))}</button></td><td>${esc(x.partido_sigla)}</td><td class="num">${nBR(x.votos)}</td><td class="num">${pctBR(x.pct_no_local)}</td><td class="num">${pctBR(x.pct_do_candidato)}</td></tr>`).join('')}</tbody></table></div>`;
+  } catch { alvo.innerHTML = '<p class="nota-base">Não deu para abrir os votos deste local.</p>'; }
+}
+
+const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function buscarCand(q) {
+  const alvo = $('#resCand'), t = semAcento(q.trim());
+  if (t.length < 2) { alvo.innerHTML = ''; return; }
+  const porPessoa = new Map();
+  for (const x of eleicao.d.cands) {
+    if (!semAcento(x.nome_urna + ' ' + x.nome_completo).includes(t)) continue;
+    if (!porPessoa.has(x.candidato_id)) porPessoa.set(x.candidato_id, []);
+    porPessoa.get(x.candidato_id).push(x);
+  }
+  const lista = [...porPessoa.values()].sort((a, b) => Math.max(...b.map(x => +x.votos_nominais)) - Math.max(...a.map(x => +x.votos_nominais)));
+  alvo.innerHTML = lista.length ? `<p class="nota-base">${lista.length > 30 ? `30 de ${lista.length} pessoas, das mais votadas para as menos` : lista.length + (lista.length > 1 ? ' pessoas' : ' pessoa')}.</p>
+    <ul class="pessoas">${lista.slice(0, 30).map(cs => {
+      const u = cs[cs.length - 1];
+      return `<li><button data-cand="${esc(u.candidato_id)}"><b>${esc(nomeProprio(u.nome_urna))}</b><small>${cs.map(x => `${x.ano}: ${esc(x.partido_sigla)}, ${nBR(x.votos_nominais || 0)} votos${eleito(x) ? ', eleito' : ''}`).join(' · ')}</small></button></li>`;
+    }).join('')}</ul>` : '<p class="nota-base">Nenhuma candidatura com esse nome nas três eleições.</p>';
+}
+
+async function abrirCandidato(bt) {
+  const id = bt.dataset.cand, cs = eleicao.d.cands.filter(x => x.candidato_id === id).sort((a, b) => a.ano - b.ano);
+  if (!cs.length) return;
+  const u = cs[cs.length - 1];
+  const fecha = document.querySelector('.ficha');
+  if (fecha) { const mesmo = fecha.dataset.id === id; fecha.remove(); if (mesmo) return; }
+  const ficha = document.createElement('section');
+  ficha.className = 'ficha'; ficha.dataset.id = id; ficha.tabIndex = -1;
+  ficha.setAttribute('aria-label', 'Ficha de ' + nomeProprio(u.nome_urna));
+  ficha.innerHTML = `<button class="fechar-ficha" aria-label="Fechar a ficha">×</button>
+    <h3>${esc(nomeProprio(u.nome_urna))}</h3><p class="nota-base">${esc(nomeProprio(u.nome_completo))}</p>
+    <div class="tabela"><table><thead><tr><th>Eleição</th><th>Partido</th><th>Número</th><th class="num">Votos</th><th class="num">Posição</th><th>Resultado</th></tr></thead>
+    <tbody>${cs.map(x => `<tr><td>${x.ano}</td><td>${esc(x.partido_sigla)}</td><td>${esc(x.numero)}</td><td class="num">${nBR(x.votos_nominais || 0)}</td><td class="num">${x.ranking_municipal ? x.ranking_municipal + 'º' : '–'}</td><td>${esc(situacao(x))}</td></tr>`).join('')}</tbody></table></div>
+    <h4>Onde teve mais votos</h4><div class="onde"><p class="nota-base">Abrindo…</p></div>`;
+  const li = bt.closest('li, tr');
+  (li && li.closest('#resCand, #resLocal, .ranking') ? li.closest('.tabela') || li : bt).after(ficha);
+  ficha.querySelector('.fechar-ficha').addEventListener('click', () => { ficha.remove(); bt.focus(); });
+  ficha.focus({ preventScroll: true });
+  ficha.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  try {
+    const dossie = await baseArq(eleicao.d.b, 'csv/dossie_top5_escolas_por_candidatura.csv');
+    const sqs = new Set(cs.map(x => x.sq_candidato));
+    const linhas = dossie.filter(x => sqs.has(x.sq_candidato));
+    ficha.querySelector('.onde').innerHTML = linhas.length ? cs.filter(x => linhas.some(l => l.ano === x.ano)).map(x => `<p class="onde-ano">${x.ano}</p><ol class="onde-lista">${linhas.filter(l => l.ano === x.ano).sort((a, b) => b.votos - a.votos)
+      .map(l => `<li><span>${esc(nomeProprio(l.nome_local))}</span><b>${nBR(l.votos)}</b><small>${pctBR(l.pct_do_candidato)} dos votos dele(a)</small></li>`).join('')}</ol>`).join('')
+      : '<p class="nota-base">Sem votos por local para esta candidatura.</p>';
+  } catch { ficha.querySelector('.onde').innerHTML = '<p class="nota-base">Não deu para abrir os votos por local.</p>'; }
+}
+
 async function renderLeitor() {
   const c = CIDADES.find(x => x.id === estado.cidade);
   const r = c && estado.rel != null ? c.relatorios[estado.rel] : null;
@@ -899,6 +1097,12 @@ async function renderLeitor() {
   leitor.querySelector('.fechar').focus({ preventScroll: true });
   const corpo = leitor.querySelector('.texto');
   const aviso = `<div class="nao-prova"><h2>O que isto não prova</h2><p>${esc(r.limite)}</p></div>`;
+  if (r.base) {
+    corpo.innerHTML = '<p class="lead">Abrindo a base…</p>';
+    leitor.querySelector('.leitor-pe a').textContent = 'Abrir a pasta no GitHub';
+    leitor.querySelector('.leitor-pe a').href = 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/' + r.base.pasta;
+    return renderBase(c, r, corpo, chave);
+  }
   try {
     const txt = await baixar(caminhoRepo(url));
     if (leitorChave !== chave) return;
@@ -1013,7 +1217,7 @@ function mostrarDica(p, e) {
   if (!p) { dica.hidden = true; return; }
   const it = p.item, nivel = it.tipo === 'alerta' ? it.nivel : 'contrato';
   dica.innerHTML = `<span class="nivel n-${nivel}">${it.tipo === 'alerta' ? (NOME_ITEM[it.nivel] || 'Alerta') : 'Contrato monitorado'}</span>
-    <b>${esc(it.titulo)}</b><small>${esc(p.cidade.nome)}${it.status ? ', ' + esc(it.status) : ''}. Clique para ler.</small>`;
+    <b>${esc(it.titulo)}</b><small>${esc(p.cidade.nome)}${it.status ? ', ' + esc(it.status) : ''}. ${estado.vista === 'cidade' && p.cidade.id === estado.cidade ? 'Clique para ler.' : 'Clique para aproximar.'}</small>`;
   dica.hidden = false;
   const w = dica.offsetWidth, h = dica.offsetHeight;
   dica.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - w - 10)}px, ${Math.max(e.clientY - h - 14, 56)}px)`;
@@ -1021,6 +1225,9 @@ function mostrarDica(p, e) {
 function esconderDica() { sobreItem = null; dica.hidden = true; }
 controls.addEventListener('start', esconderDica);
 canvas.addEventListener('wheel', esconderDica, { passive: true });
+const legendaMapa = $('#legendaMapa'), legendaBotao = $('#legendaBotao');
+legendaBotao.addEventListener('click', () => { const ab = legendaMapa.classList.toggle('aberta'); legendaBotao.setAttribute('aria-expanded', ab); });
+controls.addEventListener('start', () => { if (celular()) { legendaMapa.classList.remove('aberta'); legendaBotao.setAttribute('aria-expanded', false); } });
 const abrirItem = p => ir(`#/${p.cidade.id}/${p.rel + 1}/ler/${p.item.k}`);
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
@@ -1036,10 +1243,18 @@ canvas.addEventListener('pointerdown', e => { apertou = { x: e.clientX, y: e.cli
 canvas.addEventListener('pointerup', e => {
   if (!apertou || Math.hypot(e.clientX - apertou.x, e.clientY - apertou.y) > 6) return;
   const p = (e.pointerType === 'mouse' && sobreItem) || itemPerto(e, e.pointerType === 'mouse' ? 10 : 18);
-  if (p && p.rel >= 0) { dica.hidden = true; abrirItem(p); return; }
-  const id = pegar(e);
-  if (id && id !== estado.cidade) ir('#/' + id);
+  dica.hidden = true;
+  // Um nível por clique: Brasil -> região -> cidade. O item só abre com a cidade aberta.
+  if (p && p.rel >= 0 && estado.vista === 'cidade' && p.cidade.id === estado.cidade) { abrirItem(p); return; }
+  const id = p ? p.cidade.id : pegar(e);
+  if (id && id !== estado.cidade) aproximar(id);
 });
+function aproximar(id) {
+  const c = CIDADES.find(x => x.id === id);
+  const g = c && c.regiao && GRUPOS.find(x => x.id === c.regiao && x.cidades.length > 1);
+  if (estado.vista === 'geral' && g) ir('#/regiao/' + g.id);
+  else ir('#/' + id);
+}
 
 // ---------- Régua de zoom e escala ----------
 const regua = $('#regua'), LMIN = Math.log(controls.minDistance), LMAX = Math.log(controls.maxDistance);

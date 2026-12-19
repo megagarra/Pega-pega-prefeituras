@@ -49,9 +49,12 @@
 
 <div id="dica" class="dica" role="tooltip" hidden></div>
 
-<div class="legenda-mapa" aria-label="Legenda dos pontos">
+<div class="legenda-mapa" id="legendaMapa">
+  <button id="legendaBotao" class="legenda-botao" aria-expanded="false" aria-controls="legendaCorpo">Legenda</button>
+  <div id="legendaCorpo" class="legenda-corpo">
   <p><i class="n-vermelho"></i>Vermelho <i class="n-amarelo"></i>Amarelo <i class="n-interno"></i>Interno <i class="n-acompanhar"></i>Acompanhar <i class="q"></i>Contrato monitorado</p>
   <p>Cada ponto é um item do espaço de fiscalização. A posição dentro da cidade não indica endereço.</p>
+  </div>
 </div>
 
 <div id="aviso" class="aviso" role="dialog" aria-live="polite" hidden>
