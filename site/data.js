@@ -1,18 +1,21 @@
 // Dados públicos já conferidos e publicados em cidades/*/relatorios.
-// Para pôr uma prefeitura nova no mapa: nome, uf, lat e lon reais; regiao junta cidades vizinhas
-// num aglomerado; rotulo ('l' ou 'r') escolhe o lado do nome quando os planetas ficam próximos.
-// Regra: só entra aqui o que já está num relatório publicado do repositório.
-// Cada relatório cita a fonte oficial e a data de cobertura.
+// Regra: só entra aqui o que já está num relatório publicado do repositório,
+// com a fonte oficial e a data de cobertura.
+//
+// Para pôr uma prefeitura nova no mapa:
+//   1. acrescente a cidade abaixo com o código IBGE (ibge), lat e lon;
+//   2. rode  node site/ferramentas/gerar-geo.mjs  para baixar o limite oficial do município (IBGE);
+//   3. cidades vizinhas com a mesma "regiao" aparecem agrupadas quando o mapa está afastado.
 window.CIDADES = [
   {
-    id: 'franco-da-rocha', nome: 'Franco da Rocha', uf: 'SP', lat: -23.3217, lon: -46.7266, rotulo: 'l', regiao: 'norte-sp', tema: 'franco', alerta: null,
+    id: 'franco-da-rocha', ibge: '3516408', nome: 'Franco da Rocha', uf: 'SP', lat: -23.3217, lon: -46.7266, regiao: 'norte-sp', alerta: null,
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/franco-da-rocha/',
     relatorios: [{
-      lua: 'Campanha × folha',
+      curto: 'Campanha × folha',
       titulo: 'Campanha 2024 × folha da Prefeitura',
       fonte: 'Prestação de contas da campanha da prefeita Lorena Oliveira (TSE, 703 despesas, 255 pessoas físicas pagas) cruzada com a folha da Prefeitura (servidores ativos 12/2026, 3.927 pessoas; remuneração 11/2026).',
       cobertura: 'Conferido em 18/12/2026',
-      estrelas: [
+      destaques: [
         { t: '21 pessoas', d: 'na campanha e na folha' },
         { t: 'R$ 74 mil', d: 'pagos na campanha 2024' },
         { t: 'R$ 160 mil/mês', d: 'na folha, nov/2026' }
@@ -28,10 +31,10 @@ window.CIDADES = [
     }]
   },
   {
-    id: 'francisco-morato', nome: 'Francisco Morato', uf: 'SP', lat: -23.2817, lon: -46.7453, rotulo: 'r', regiao: 'norte-sp', tema: 'morato', alerta: 'amarelo',
+    id: 'francisco-morato', ibge: '3516309', nome: 'Francisco Morato', uf: 'SP', lat: -23.2817, lon: -46.7453, regiao: 'norte-sp', alerta: 'amarelo',
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/francisco-morato/',
     relatorios: [{
-      lua: 'Publicidade 2026',
+      curto: 'Publicidade 2026',
       titulo: 'Publicidade 2026',
       fonte: 'Dois contratos de 2026 com a agência Vargon Comunicação, um da Prefeitura e um da Câmara. Fontes: Portal da Transparência da Prefeitura (contratos e empenhos), Portal da Transparência da Câmara Municipal e PNCP.',
       cobertura: 'Verificado em dezembro/2026; cobertura até outubro/2026, coleta em 14/12/2026',
@@ -40,7 +43,7 @@ window.CIDADES = [
         pago: 1236769.19, pagoTxt: 'R$ 1.236.769,19', pagoAte: 'até out/2026',
         faltam: 'Empenhado e liquidado não constam neste relatório.'
       },
-      estrelas: [
+      destaques: [
         { t: 'R$ 2,6 mi', d: 'contratados em 2026' },
         { t: 'R$ 1,24 mi', d: 'pagos até out/2026' },
         { t: 'Sem detalhe', d: 'do que foi entregue' }
@@ -54,15 +57,15 @@ window.CIDADES = [
     }]
   },
   {
-    id: 'conceicao-do-caninde', nome: 'Conceição do Canindé', uf: 'PI', lat: -7.8756, lon: -41.5939, regiao: null, tema: 'caninde', alerta: null,
+    id: 'conceicao-do-caninde', ibge: '2202802', nome: 'Conceição do Canindé', uf: 'PI', lat: -7.8756, lon: -41.5939, regiao: null, alerta: null,
     pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/conceicao-do-caninde/',
     relatorios: [
       {
-        lua: 'Combustível 2026',
+        curto: 'Combustível 2026',
         titulo: 'Combustível da frota em 2026',
         fonte: 'Portal da Transparência da Prefeitura de Conceição do Canindé, abastecimentos de 2026.',
         cobertura: 'Coleta em dezembro/2026; empenhos até 31/10/2026',
-        estrelas: [
+        destaques: [
           { t: 'R$ 72.152', d: 'Hilux do prefeito no ano' },
           { t: '9.053 litros', d: 'em 181 abastecimentos' },
           { t: 'R$ 2,66 mi', d: 'combustível de toda a frota' }
@@ -76,11 +79,11 @@ window.CIDADES = [
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md'
       },
       {
-        lua: 'Décimo terceiro',
+        curto: 'Décimo terceiro',
         titulo: 'Décimo terceiro dos servidores',
         fonte: 'Portal da Transparência da Prefeitura de Conceição do Canindé. Empenhos publicados até 31/10/2026; dezembro/2026 ainda não publicado.',
         cobertura: 'Verificado em 18/12/2026',
-        estrelas: [
+        destaques: [
           { t: 'R$ 452.737', d: 'empenhados em adiantamentos' },
           { t: 'R$ 855,43', d: 'líquido mediano, dez/2025' },
           { t: '56%', d: 'abaixo de R$ 1.000 líquidos' }
@@ -95,28 +98,24 @@ window.CIDADES = [
       }
     ]
   },
-  { id: 'caieiras', nome: 'Caieiras', uf: 'SP', lat: -23.3644, lon: -46.7408, rotulo: 'r', regiao: 'norte-sp', tema: 'caieiras', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/', relatorios: [] },
-  { id: 'cajamar', nome: 'Cajamar', uf: 'SP', lat: -23.3556, lon: -46.8769, rotulo: 'l', regiao: 'norte-sp', tema: 'cajamar', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/', relatorios: [] },
-  { id: 'mairipora', nome: 'Mairiporã', uf: 'SP', lat: -23.3189, lon: -46.5869, rotulo: 'r', regiao: 'norte-sp', tema: 'mairi', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/', relatorios: [] }
+  { id: 'caieiras', ibge: '3509007', nome: 'Caieiras', uf: 'SP', lat: -23.3644, lon: -46.7408, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/', relatorios: [] },
+  { id: 'cajamar', ibge: '3509205', nome: 'Cajamar', uf: 'SP', lat: -23.3556, lon: -46.8769, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/', relatorios: [] },
+  { id: 'mairipora', ibge: '3528502', nome: 'Mairiporã', uf: 'SP', lat: -23.3189, lon: -46.5869, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/', relatorios: [] }
 ];
 
-// Região do mapa: as cinco prefeituras da Grande SP ficam juntas, perto de Jundiaí.
+// Regiões: cidades vizinhas que se agrupam quando o mapa está afastado.
 window.REGIOES = [
   { id: 'norte-sp', nome: 'Norte da Grande São Paulo', sub: 'perto de Jundiaí' }
 ];
 
-// Pontos de referência do mapa (não são prefeituras fiscalizadas aqui).
+// Cidades de referência para se localizar no mapa (não são fiscalizadas aqui).
+// nivel 1 aparece de longe; nivel 2 só quando o mapa está perto.
 window.REFERENCIAS = [
-  { nome: 'Jundiaí', lat: -23.1864, lon: -46.8842, perto: true },
-  { nome: 'São Paulo', lat: -23.5505, lon: -46.6333, perto: true },
-  { nome: 'Teresina', lat: -5.0892, lon: -42.8019 },
-  { nome: 'Brasília', lat: -15.7939, lon: -47.8828 },
-  { nome: 'Belo Horizonte', lat: -19.9167, lon: -43.9345 },
-  { nome: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 },
-  { nome: 'Salvador', lat: -12.9777, lon: -38.5016 }
-];
-
-window.ESTADOS = [
-  { nome: 'Piauí', lat: -9.4, lon: -43.2 },
-  { nome: 'São Paulo', lat: -22.3, lon: -48.6 }
+  { nome: 'Jundiaí', lat: -23.1864, lon: -46.8842, nivel: 2 },
+  { nome: 'São Paulo', lat: -23.5505, lon: -46.6333, nivel: 2 },
+  { nome: 'Teresina', lat: -5.0892, lon: -42.8019, nivel: 1 },
+  { nome: 'Brasília', lat: -15.7939, lon: -47.8828, nivel: 1 },
+  { nome: 'Belo Horizonte', lat: -19.9167, lon: -43.9345, nivel: 1 },
+  { nome: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, nivel: 1 },
+  { nome: 'Salvador', lat: -12.9777, lon: -38.5016, nivel: 1 }
 ];

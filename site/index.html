@@ -3,61 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070A1F">
-<title>Pega-pega Prefeituras: o mapa das prefeituras</title>
-<meta name="description" content="Fiscalização cidadã de prefeituras com dados oficiais públicos. Cada planeta é uma prefeitura.">
+<title>Pega-pega Prefeituras: o mapa da fiscalização</title>
+<meta name="description" content="Mapa 3D das prefeituras fiscalizadas com dados oficiais públicos. Cada achado traz a fonte e a data de cobertura.">
+<meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 </head>
-<body>
-<div class="nebula" aria-hidden="true"></div>
-<canvas id="sky" aria-hidden="true"></canvas>
+<body class="carregando">
+<canvas id="cena" aria-label="Mapa 3D do Brasil com as prefeituras fiscalizadas"></canvas>
+<div id="etiquetas" aria-hidden="true"></div>
 
-<header class="top">
-  <a class="mark" href="#/"><span class="orb" aria-hidden="true"></span><span>Pega-pega Prefeituras</span></a>
-  <nav class="crumb" id="crumb" aria-label="Você está em"></nav>
-  <a class="how" href="https://github.com/megagarra/Pega-pega-prefeituras/blob/main/regras.md">Como conferimos</a>
+<header class="topo">
+  <a class="marca" href="#/">
+    <span class="marca-a">Pega-pega</span><span class="marca-b">Prefeituras</span>
+  </a>
+  <nav class="menu">
+    <a href="#/" class="ativo">Explorar</a>
+    <a href="https://github.com/megagarra/Pega-pega-prefeituras/blob/main/regras.md" target="_blank" rel="noopener">Como conferimos</a>
+    <a href="https://github.com/megagarra/Pega-pega-prefeituras" target="_blank" rel="noopener" class="sogrande">Repositório</a>
+  </nav>
 </header>
 
-<section class="intro">
-  <h1>O mapa das prefeituras</h1>
-  <p>Cada planeta é uma prefeitura, no lugar onde ela fica de verdade. Arraste, dê zoom e toque num planeta para ver o que já foi conferido em fonte oficial.</p>
-</section>
-
-<section class="citytitle" aria-live="polite">
-  <h1 id="cityName"></h1>
-  <p id="cityMeta"></p>
-</section>
-
-<main id="stage" aria-label="Prefeituras"></main>
-<svg id="links" aria-hidden="true"></svg>
-
-<button id="back" class="back" type="button">Voltar ao mapa</button>
-
-<nav class="chips" id="chips" aria-label="Prefeituras desta região"></nav>
-
-<div class="zoomctl" role="group" aria-label="Zoom do mapa">
-  <button id="zin" type="button" aria-label="Aproximar">+</button>
-  <button id="zout" type="button" aria-label="Afastar">−</button>
-  <button id="zall" type="button" class="all">Ver tudo</button>
-</div>
-
-<aside id="panel" class="panel" aria-label="Dados da prefeitura">
-  <div class="grab" aria-hidden="true"></div>
-  <div id="panelInner" class="panel-inner"></div>
+<aside id="painel" class="painel">
+  <button id="alca" class="alca" aria-label="Abrir ou recolher o painel"><span></span></button>
+  <div id="painelConteudo"></div>
 </aside>
 
-<div class="legend" aria-label="Legenda">
-  <span><i class="lg amarelo"></i><em>Alerta </em>amarelo</span>
-  <span><i class="lg vermelho"></i><em>Alerta </em>vermelho</span>
-  <span><i class="lg vazio"></i>Sem relatório<em> publicado</em></span>
+<div class="zoom" aria-label="Aproximação do mapa">
+  <button id="menos" aria-label="Afastar">−</button>
+  <input id="regua" type="range" min="0" max="1000" value="200" aria-label="Nível de aproximação">
+  <button id="mais" aria-label="Aproximar">+</button>
 </div>
 
-<noscript><p class="nojs">Este mapa precisa de JavaScript. Os relatórios estão na pasta <a href="https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades">cidades</a>.</p></noscript>
+<div id="escala" class="escala"><span></span><b></b></div>
+
+<div id="aviso" class="aviso" role="dialog" aria-live="polite" hidden>
+  <button id="fecharAviso" aria-label="Fechar">×</button>
+  <p>Arraste para mover o mapa. Use a roda do mouse ou dois dedos para aproximar e girar.</p>
+  <p>Clique numa prefeitura para ver o que já foi conferido nos documentos oficiais.</p>
+</div>
+
+<div id="semgl" class="semgl" hidden>
+  <p>Seu navegador não abriu o mapa 3D. A lista de prefeituras continua disponível no painel.</p>
+</div>
 
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="geo.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
