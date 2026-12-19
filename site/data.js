@@ -33,6 +33,98 @@ window.CIDADES = [
       limite: 'Contratar apoiador para cargo comissionado não é crime por si. Voluntários e pagos por coligação, vereadores ou terceirizadas não aparecem nesta base. Nomes individuais não são publicados.',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/campanha-x-folha-2026-12-18.md',
       dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/dados/campanha-x-folha-resumo.csv'
+    }, {
+      curto: 'Portal Dois Pontos',
+      titulo: 'Denúncias e fiscalizações no Portal Dois Pontos',
+      fonte: 'Sitemap do Portal Dois Pontos (2.629 URLs, 1.678 notícias), filtrado por termos de denúncia, irregularidade, TCE e MP ligados a Franco da Rocha.',
+      cobertura: 'Coleta em 14/12/2026',
+      fatos: [
+        { v: '38', d: 'matérias catalogadas, de 45 filtradas; 7 excluídas por não tratarem de gestão pública.' },
+        { v: '6 temas', d: 'contas e limites fiscais, licitações suspensas, saúde, pessoal e Câmara, tributos e merenda, outros.' }
+      ],
+      limite: 'Matéria de portal é pista, não prova. Cada item precisa de cruzamento com documento oficial antes de virar alerta.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/catalogo-denuncias-franco.md'
+    }, {
+      curto: 'Portal × documentos',
+      titulo: 'Cruzamento Portal Dois Pontos × documentos oficiais',
+      fonte: 'Matérias do Portal Dois Pontos cruzadas com o Balanço Financeiro 2024 da Prefeitura, a API de empenhos GeoSiap 2025–2026 e o SICONFI.',
+      cobertura: '14/12/2026; empenhos coletados em 13/12/2026',
+      fatos: [
+        { v: '4 itens', d: 'contas de 2024 com parecer desfavorável do TCE-SP, limite de despesa corrente (art. 167-A), farmácias e medicamentos, cestas básicas.' },
+        { v: 'R$ 690,2 mi × R$ 735,5 mi', d: 'receita e despesa orçamentárias de 2024 no Balanço Financeiro da Prefeitura.' }
+      ],
+      limite: 'Matéria não é prova. Onde o documento oficial integral do TCE-SP ainda não foi lido, o relatório diz.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/cruzamento-portal-dois-pontos-2026-12-14.md'
+    }, {
+      curto: 'Fila do portal',
+      titulo: 'Fila do Portal Dois Pontos × documentos oficiais',
+      fonte: 'Matérias do portal cruzadas com TCE-SP (pautas, atas e despacho), PNCP, Diários Oficiais do Estado e do Município, sites da Prefeitura e da Câmara, MPSP, MPC-SP e API de empenhos GeoSiap.',
+      cobertura: '14/12/2026; empenhos até 03/12/2026',
+      fatos: [
+        { v: '5 itens', d: 'reformas de 122 imóveis, material escolar, videomonitoramento, nomeações e um caso na Câmara.' },
+        { v: '0 vermelho', d: 'nenhum item desta fila atingiu alerta vermelho.' }
+      ],
+      limite: 'Matéria não é prova. Onde o documento integral não foi lido (consulta com captcha ou sem número de procedimento), isso é limite de acesso, não ausência.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/cruzamento-fila-portal-dois-pontos-2026-12-14.md'
+    }, {
+      curto: 'e-SAJ e e-TCESP',
+      titulo: 'Consulta ao e-SAJ e ao e-TCESP',
+      fonte: 'Consulta pública, sem login, ao e-SAJ (TJ-SP) e ao e-TCESP (TCE-SP).',
+      cobertura: 'Consulta em 14/12/2026',
+      fatos: [
+        { v: 'TC 4411/989/24', d: 'contas de 2024: parecer prévio desfavorável da Segunda Câmara do TCE-SP, publicado no DOE-TCESP em 07/12/2026.' },
+        { v: 'Não localizada', d: 'a sentença procurada no e-SAJ público.' }
+      ],
+      limite: 'O que não tem documento oficial público segue sem prova e não deve ser repetido como fato provado.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/esaj-etcsp-2026-12-14.md'
+    }, {
+      curto: 'Festas e shows',
+      titulo: 'Gastos com festas e shows, 2017–2026',
+      fonte: 'API de empenhos do Portal da Transparência GeoSiap (Prefeitura, 2017 a 2026) e SICONFI/RREO Anexo 02, função Cultura. Valores empenhados.',
+      cobertura: 'Pesquisa em 12/12/2026',
+      fatos: [
+        { v: 'R$ 811.739,60', d: 'em Festividades em 2026, contra média de R$ 63.676,63 por ano em 2017–2024.' },
+        { v: 'R$ 1.074.200,00', d: 'em cachês e apresentação natalina em 2026, até 03/12.' },
+        { v: 'R$ 5,90 mi', d: 'na função Cultura até out/2026, abaixo de 2023 (R$ 6,82 mi) e 2024 (R$ 6,42 mi).' }
+      ],
+      limite: 'Não existe rubrica única de festas e shows: o objeto dos empenhos antigos é genérico, o que subconta o passado. Credores de estrutura também prestam serviços que não são festa.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/comparativo-festas-shows-2017-2026.md'
+    }, {
+      curto: 'IPTU e dívida ativa',
+      titulo: 'IPTU e dívida ativa',
+      fonte: 'SICONFI RREO Anexo 3 e DCA Anexos I-AB/I-C (ente 3516408), API de publicações GeoSiap, Diário Oficial municipal e site da Prefeitura.',
+      cobertura: 'Verificação de 13/12/2026; IPTU de 2026 até outubro',
+      fatos: [
+        { v: 'R$ 44,91 mi', d: 'de IPTU nos 12 meses até out/2026, +14,7% sobre 2025.' },
+        { v: 'R$ 246', d: 'de IPTU por habitante em 2025; Caieiras R$ 369, Mairiporã R$ 596, Cajamar R$ 758.' },
+        { v: 'R$ 280,9 mi', d: 'de dívida ativa em 31/12/2025, contra R$ 673,0 mi um ano antes, sem explicação localizada.' }
+      ],
+      limite: 'Não há indício de desvio no IPTU. O portal não publica a dívida ativa por tributo e idade nem o resultado do PPI 2025.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/iptu-divida-ativa-2026-12-13.md'
+    }, {
+      curto: 'Frota e diárias',
+      titulo: 'Diárias, combustível, frota e passagens',
+      fonte: 'API de empenhos do Portal da Transparência GeoSiap: Prefeitura em 2023–2026 e Câmara/SEPREV em 2025–2026.',
+      cobertura: 'Verificação de 13/12/2026',
+      fatos: [
+        { v: 'R$ 2,08 mi', d: 'liquidados em combustível em 2025, cerca de R$ 14 por habitante, contra R$ 522 em Conceição do Canindé.' },
+        { v: 'R$ 154 mil → R$ 5,38 mi', d: 'empenhados em locação de veículos, de 2023 a 2026.' },
+        { v: 'R$ 12.460,60', d: 'numa passagem São Paulo–Fortaleza–São Paulo da prefeita em out/2025.' }
+      ],
+      limite: 'Indício não é prova. A liquidação de 2026 estava incompleta na coleta. Sem os abastecimentos individuais do cartão de frota, não dá para cruzar diária com abastecimento.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/metodo-conceicao-diarias-combustivel-frota-2026-12-13.md'
+    }, {
+      curto: 'Espaço completo',
+      titulo: 'Espaço de fiscalização completo',
+      fonte: 'Exportação completa do espaço de fiscalização de Franco da Rocha: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+      cobertura: 'Sincronizado em 19/12/2026',
+      fatos: [
+        { v: '30', d: 'alertas registrados no espaço: 18 amarelos e 12 internos.' },
+        { v: '8', d: 'contratos e itens monitorados.' },
+        { v: '15', d: 'eventos na linha do tempo.' }
+      ],
+      limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/espaco-completo-2026-12-19.md'
     }]
   },
   {
@@ -60,6 +152,18 @@ window.CIDADES = [
       limite: 'Valor contratado não é valor gasto. O relatório compara contratado com pago, sem decomposição por peça ou campanha.',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/publicidade-2026.md',
       dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/dados/publicidade-resumo.csv'
+    }, {
+      curto: 'Espaço completo',
+      titulo: 'Espaço de fiscalização completo',
+      fonte: 'Exportação completa do espaço de fiscalização de Francisco Morato: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+      cobertura: 'Sincronizado em 19/12/2026',
+      fatos: [
+        { v: '20', d: 'alertas registrados no espaço: 14 amarelos e 6 internos.' },
+        { v: '23', d: 'contratos e itens monitorados.' },
+        { v: '9', d: 'eventos na linha do tempo.' }
+      ],
+      limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/espaco-completo-2026-12-19.md'
     }]
   },
   {
@@ -103,12 +207,73 @@ window.CIDADES = [
         limite: 'A diferença se explica por adiantamento mensal, salários baixos e professores antigos no topo. Não é, por si, irregularidade.',
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md',
         dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/dados/combustivel-resumo.csv'
+      },
+      {
+        curto: 'Espaço completo',
+        titulo: 'Espaço de fiscalização completo',
+        fonte: 'Exportação completa do espaço de fiscalização de Conceição do Canindé: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+        cobertura: 'Sincronizado em 19/12/2026',
+        fatos: [
+          { v: '34', d: 'alertas registrados no espaço: 9 vermelhos, 21 amarelos e 4 para acompanhar.' },
+          { v: '14', d: 'contratos e itens monitorados.' },
+          { v: '23', d: 'eventos na linha do tempo.' }
+        ],
+        limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
   },
-  { id: 'caieiras', ibge: '3509007', nome: 'Caieiras', uf: 'SP', lat: -23.3644, lon: -46.7408, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/', relatorios: [] },
-  { id: 'cajamar', ibge: '3509205', nome: 'Cajamar', uf: 'SP', lat: -23.3556, lon: -46.8769, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/', relatorios: [] },
-  { id: 'mairipora', ibge: '3528502', nome: 'Mairiporã', uf: 'SP', lat: -23.3189, lon: -46.5869, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/', relatorios: [] }
+  { id: 'caieiras', ibge: '3509007', nome: 'Caieiras', uf: 'SP', lat: -23.3644, lon: -46.7408, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/caieiras/',
+    relatorios: [
+      {
+        curto: 'Espaço completo',
+        titulo: 'Espaço de fiscalização completo',
+        fonte: 'Exportação completa do espaço de fiscalização de Caieiras: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+        cobertura: 'Sincronizado em 19/12/2026',
+        fatos: [
+          { v: '10', d: 'alertas registrados no espaço: 6 amarelos e 4 internos.' },
+          { v: '24', d: 'contratos e itens monitorados.' },
+          { v: '10', d: 'eventos na linha do tempo.' }
+        ],
+        limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/caieiras/relatorios/espaco-completo-2026-12-19.md'
+      }
+    ]
+  },
+  { id: 'cajamar', ibge: '3509205', nome: 'Cajamar', uf: 'SP', lat: -23.3556, lon: -46.8769, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/cajamar/',
+    relatorios: [
+      {
+        curto: 'Espaço completo',
+        titulo: 'Espaço de fiscalização completo',
+        fonte: 'Exportação completa do espaço de fiscalização de Cajamar: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+        cobertura: 'Sincronizado em 19/12/2026',
+        fatos: [
+          { v: '15', d: 'alertas registrados no espaço: 2 vermelhos, 12 amarelos e 1 interno.' },
+          { v: '14', d: 'contratos e itens monitorados.' },
+          { v: '9', d: 'eventos na linha do tempo.' }
+        ],
+        limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/cajamar/relatorios/espaco-completo-2026-12-19.md'
+      }
+    ]
+  },
+  { id: 'mairipora', ibge: '3528502', nome: 'Mairiporã', uf: 'SP', lat: -23.3189, lon: -46.5869, regiao: 'norte-sp', alerta: null, pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/mairipora/',
+    relatorios: [
+      {
+        curto: 'Espaço completo',
+        titulo: 'Espaço de fiscalização completo',
+        fonte: 'Exportação completa do espaço de fiscalização de Mairiporã: alertas, contratos e itens monitorados, linha do tempo e verificações, cada item com a fonte oficial citada no relatório.',
+        cobertura: 'Sincronizado em 19/12/2026',
+        fatos: [
+          { v: '14', d: 'alertas registrados no espaço: 1 vermelho, 8 amarelos e 5 internos.' },
+          { v: '20', d: 'contratos e itens monitorados.' },
+          { v: '9', d: 'eventos na linha do tempo.' }
+        ],
+        limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/mairipora/relatorios/espaco-completo-2026-12-19.md'
+      }
+    ]
+  }
 ];
 
 // Regiões: cidades vizinhas que se agrupam quando o mapa está afastado.
