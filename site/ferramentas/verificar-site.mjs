@@ -7,14 +7,17 @@
 //   - cada arquivo de cidades/<id>/dados/ aparece em "dados";
 //   - cada arquivo de cruzamentos/ (menos README.md) aparece no site;
 //   - alerta em alertas-publicos.md (título "## Amarelo …", "## Vermelho …")
-//     aparece no mapa com o mesmo nível.
+//     aparece no mapa com o mesmo nível;
+//   - os pontos do mapa (site/itens.js) batem com os alertas e contratos dos
+//     espaços de fiscalização (cidades/*/relatorios/espaco-completo-*.md).
 //
 // Uso:  node site/ferramentas/verificar-site.mjs
 // Roda sozinho antes de cada commit (.githooks/pre-commit) e no GitHub.
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
+import { PADRAO_ESPACO, montarItens, textoItensJs } from './itens-lib.mjs';
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const raiz = git('rev-parse', '--show-toplevel').trim();
 process.chdir(raiz);
 
@@ -76,10 +79,18 @@ for (const r of refs.todos) {
   if (!existe) erros.push(`site/data.js aponta para ${r}, que não está no repositório.`);
 }
 
+// Os pontos do mapa precisam bater com os espaços de fiscalização.
+const espacos = arquivos.filter(f => PADRAO_ESPACO.test(f)).map(caminho => ({ caminho, texto: git('show', ':' + caminho) }));
+const esperado = textoItensJs(montarItens(espacos)).replace(/\r/g, '');
+let atual = '';
+try { atual = git('show', ':site/itens.js').replace(/\r/g, ''); } catch { /* ainda não existe */ }
+if (atual !== esperado) erros.push('site/itens.js não bate com os espaços de fiscalização: rode  node site/ferramentas/gerar-itens.mjs  e adicione o arquivo.');
+
 if (erros.length) {
   console.error('\nDado no git que não está no site (regra 8 de regras.md):\n');
   for (const e of erros) console.error('  - ' + e);
-  console.error('\nCorrija site/data.js e adicione de novo (git add).\n');
+  console.error('\nCorrija e adicione de novo (git add).\n');
   process.exit(1);
 }
-console.log(`Site em dia: ${pastas.length} cidades, ${refs.arquivo.size} relatórios e ${refs.dados.size} planilhas no mapa.`);
+const nItens = (esperado.match(/"tipo":/g) || []).length;
+console.log(`Site em dia: ${pastas.length} cidades, ${refs.arquivo.size} relatórios, ${refs.dados.size} planilhas e ${nItens} pontos no mapa.`);

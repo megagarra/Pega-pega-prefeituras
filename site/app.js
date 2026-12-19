@@ -22,7 +22,7 @@ function km(a, b) { // distância real entre dois pontos {lat, lon}
 const SIGLAS = { 11: 'RO', 12: 'AC', 13: 'AM', 14: 'RR', 15: 'PA', 16: 'AP', 17: 'TO', 21: 'MA', 22: 'PI', 23: 'CE', 24: 'RN', 25: 'PB', 26: 'PE', 27: 'AL', 28: 'SE', 29: 'BA', 31: 'MG', 32: 'ES', 33: 'RJ', 35: 'SP', 41: 'PR', 42: 'SC', 43: 'RS', 50: 'MS', 51: 'MT', 52: 'GO', 53: 'DF' };
 
 // ---------- Estado ----------
-const estado = { vista: 'geral', cidade: null, rel: null, ler: null, aba: 'lugar', regiao: null };
+const estado = { vista: 'geral', cidade: null, rel: null, ler: null, item: null, aba: 'lugar', regiao: null };
 const painel = $('#painel'), conteudo = $('#painelConteudo');
 const celular = () => innerWidth <= 760;
 
@@ -263,6 +263,100 @@ for (const c of CIDADES) {
   mun[c.id] = info;
 }
 const malhasClicaveis = Object.values(mun).flatMap(m => m.malha);
+
+// ---------- Itens dos espaços de fiscalização: um ponto por alerta ou contrato ----------
+// Os itens não têm endereço: a posição dentro do município é só para mostrar quantos são.
+const ITENS = window.ITENS || {};
+const caminhoRepo = url => String(url).replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(blob|tree)\/[^/]+\//, '');
+const COR_ITEM = { vermelho: '#e4002b', laranja: '#ff8a00', amarelo: '#ffd400', acompanhar: '#f4f4f2', interno: '#8e9195' };
+const ORDEM_ITEM = ['vermelho', 'laranja', 'amarelo', 'acompanhar', 'interno'];
+const pontosItens = [];
+function sorteador(semente) { // aleatório com semente: os pontos ficam sempre no mesmo lugar
+  let h = 2166136261;
+  for (const ch of semente) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function dentroDe(aneis, x, z) {
+  let dentro = false;
+  for (const anel of aneis) for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+    const [xi, zi] = anel[i], [xj, zj] = anel[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+function distBorda(aneis, x, z) {
+  let d = Infinity;
+  for (const anel of aneis) for (let i = 0; i < anel.length - 1; i++) {
+    const [ax, az] = anel[i], [bx, bz] = anel[i + 1], vx = bx - ax, vz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+    d = Math.min(d, Math.hypot(x - ax - t * vx, z - az - t * vz));
+  }
+  return d;
+}
+for (const c of CIDADES) {
+  const dados = ITENS[c.id], polys = GEO.municipios[c.ibge], m = mun[c.id];
+  if (!dados || !polys || !dados.itens.length) continue;
+  const rel = c.relatorios.findIndex(r => caminhoRepo(r.arquivo) === dados.arquivo);
+  const aneis = polys.flatMap(p => p.map(a => a.map(([lo, la]) => [px(lo, la), pz(lo, la)])));
+  let area = 0;
+  for (const anel of aneis) for (let i = 0; i < anel.length - 1; i++) area += anel[i][0] * anel[i + 1][1] - anel[i + 1][0] * anel[i][1];
+  area = Math.abs(area / 2);
+  const itens = dados.itens.slice().sort((a, b) =>
+    (a.tipo === 'alerta' ? 0 : 1) - (b.tipo === 'alerta' ? 0 : 1) || ORDEM_ITEM.indexOf(a.nivel) - ORDEM_ITEM.indexOf(b.nivel));
+  const rnd = sorteador(c.id), [x0, x1, z0, z1] = m.caixa, postos = [];
+  let dmin = Math.sqrt(area / itens.length) * .8;
+  const margem = dmin * .35;
+  for (const item of itens) {
+    let ok = null;
+    for (let tent = 0; !ok; tent++) {
+      if (tent && tent % 120 === 0) dmin *= .85;
+      const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0);
+      if (!dentroDe(aneis, x, z) || (tent < 600 && distBorda(aneis, x, z) < margem)) continue;
+      if (postos.every(([a, b]) => Math.hypot(x - a, z - b) >= dmin)) ok = [x, z];
+    }
+    postos.push(ok);
+    pontosItens.push({ x: ok[0], z: ok[1], cidade: c, item, rel });
+  }
+}
+let matItens = null;
+if (pontosItens.length) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pontosItens.flatMap(p => [p.x, ALT + .02, p.z]), 3));
+  g.setAttribute('aCor', new THREE.Float32BufferAttribute(pontosItens.flatMap(p => new THREE.Color(p.item.tipo === 'alerta' ? COR_ITEM[p.item.nivel] || '#d0d0ce' : '#f4f4f2').toArray()), 3));
+  g.setAttribute('aTipo', new THREE.Float32BufferAttribute(pontosItens.map(p => p.item.tipo === 'alerta' ? 0 : 1), 1));
+  g.setAttribute('aPulsa', new THREE.Float32BufferAttribute(pontosItens.map(p => p.item.nivel === 'vermelho' ? 1 : 0), 1));
+  g.setAttribute('aId', new THREE.Float32BufferAttribute(pontosItens.map((p, i) => i), 1));
+  g.setAttribute('aFase', new THREE.Float32BufferAttribute(pontosItens.map(() => Math.random()), 1));
+  matItens = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false,
+    uniforms: { uPx: { value: Math.min(devicePixelRatio, 2) }, uT: { value: 0 }, uPxKm: { value: 1 }, uRev: { value: 0 }, uSel: { value: -1 }, uCidade: { value: -1 } },
+    vertexShader: `uniform float uPx, uT, uPxKm, uRev, uSel; attribute vec3 aCor; attribute float aTipo, aPulsa, aId, aFase;
+      varying vec3 vCor; varying float vTipo, vA, vSel;
+      void main(){
+        vCor = aCor; vTipo = aTipo; vSel = step(abs(aId - uSel), .5);
+        float base = clamp(uPxKm * .5, 3., 10.);
+        float pulso = aPulsa * .22 * (.5 + .5 * sin(uT * 3.2 + aFase * 6.28));
+        gl_PointSize = uPx * base * (aTipo > .5 ? .85 : 1.) * (1. + pulso + vSel * .8);
+        vA = uRev;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `varying vec3 vCor; varying float vTipo, vA, vSel;
+      void main(){
+        vec2 c = gl_PointCoord - .5;
+        if (vTipo < .5) {
+          float d = length(c); if (d > .5) discard;
+          vec3 col = d > .36 ? mix(vec3(.05), vec3(1.), vSel) : vCor;
+          gl_FragColor = vec4(col, vA);
+        } else {
+          float q = max(abs(c.x), abs(c.y)); if (q > .5) discard;
+          vec3 col = q > .3 ? mix(vCor, vec3(1., .83, 0.), vSel) : vec3(.05);
+          gl_FragColor = vec4(col, (q > .3 ? 1. : .6) * vA);
+        } }`
+  });
+  const pts = new THREE.Points(g, matItens);
+  pts.frustumCulled = false;
+  pts.renderOrder = 3;
+  scene.add(pts);
+}
 
 // ---------- Rotas entre grupos distantes ----------
 function grupos() {
@@ -538,7 +632,7 @@ function espacoHTML(c, r, i) {
   const extra = (r.fatos || []).slice(1).map(f => `${f.v} ${f.d.replace(/\.$/, '')}`).join(', ');
   return `<section class="espaco" aria-labelledby="esp-${c.id}">
     <h2 id="esp-${c.id}" class="secao">Espaço de fiscalização</h2>
-    <p class="espaco-txt">Tudo o que está sendo acompanhado em ${esc(c.nome)}. ${esc(r.cobertura)}.</p>
+    <p class="espaco-txt">Tudo o que está sendo acompanhado em ${esc(c.nome)}. ${esc(r.cobertura)}. Cada ponto no mapa é um alerta ou contrato deste espaço: passe o mouse ou toque para ver.</p>
     ${r.contagem ? `<p class="espaco-num"><b>${totalNiveis(r.contagem)}</b> alertas</p>${barraNiveis(r.contagem)}` : ''}
     ${extra ? `<p class="espaco-extra">${esc(extra)}.</p>` : ''}
     <div class="acoes"><button class="botao" data-ir="#/${c.id}/${i + 1}/ler">Abrir o espaço</button><button class="botao sec" data-ir="#/${c.id}/${i + 1}">Fonte e limites</button></div>
@@ -625,7 +719,6 @@ conteudo.addEventListener('click', e => {
 // ---------- Leitor: o relatório inteiro dentro do site ----------
 const leitor = $('#leitor');
 const REPO = 'https://raw.githubusercontent.com/megagarra/Pega-pega-prefeituras/main/';
-const caminhoRepo = url => String(url).replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(blob|tree)\/[^/]+\//, '');
 let leitorChave = null;
 async function baixar(p) {
   // No ar o site serve cidades/ ao lado do mapa; no computador, a pasta fica um nível acima; por último, o GitHub.
@@ -652,7 +745,7 @@ function inline(s) {
 const NOME_NIVEL = { vermelho: 'Vermelho', amarelo: 'Amarelo', interno: 'Interno', acompanhar: 'Acompanhar', laranja: 'Laranja' };
 function mdHTML(txt) {
   const out = [], secoes = [], contagem = {};
-  let alvo = out, card = null, lista = null, tabela = null, modo = '';
+  let alvo = out, card = null, lista = null, tabela = null, modo = '', nCard = -1;
   const fechaTabela = () => {
     if (!tabela) return;
     const linhas = tabela.filter(l => !/^\|?\s*:?-{2,}/.test(l)).map(l => l.replace(/^\||\|$/g, '').split('|').map(x => x.trim()));
@@ -665,7 +758,7 @@ function mdHTML(txt) {
   const fechaCard = () => {
     fechaLista(); fechaTabela();
     if (!card) return;
-    out.push(`<article class="cartao${card.nivel ? ' n-' + card.nivel : ''}"${card.alerta ? ` data-nivel="${card.nivel}"` : ''}>
+    out.push(`<article id="item-${card.n}" tabindex="-1" class="cartao${card.nivel ? ' n-' + card.nivel : ''}"${card.alerta ? ` data-nivel="${card.nivel}"` : ''}>
       ${card.nivel ? `<span class="nivel n-${card.nivel}">${NOME_NIVEL[card.nivel] || esc(card.nivel)}</span>` : ''}<h3>${inline(card.titulo)}</h3>${card.partes.join('')}</article>`);
     card = null; alvo = out;
   };
@@ -691,7 +784,7 @@ function mdHTML(txt) {
     if ((m = linha.match(/^#{3,} (?:\[([^\]]+)\]\s*)?(.+)/))) {
       fechaCard();
       const nivel = m[1] ? m[1].toLowerCase() : null;
-      card = { nivel, titulo: m[2], partes: [], alerta: !!nivel && modo === 'alertas' };
+      card = { n: ++nCard, nivel, titulo: m[2], partes: [], alerta: !!nivel && modo === 'alertas' };
       if (card.alerta) contagem[nivel] = (contagem[nivel] || 0) + 1;
       alvo = card.partes;
       continue;
@@ -750,7 +843,7 @@ async function renderLeitor() {
   const chave = estado.ler + url;
   leitor.hidden = false;
   document.body.classList.add('lendo');
-  if (chave === leitorChave) return;
+  if (chave === leitorChave) { irParaItem(); return; }
   leitorChave = chave;
   const volta = `#/${c.id}/${estado.rel + 1}`;
   const titulo = estado.ler === 'dados' ? 'Planilha: ' + r.titulo : r.titulo;
@@ -770,6 +863,7 @@ async function renderLeitor() {
     if (estado.ler === 'dados') { corpo.innerHTML = aviso + csvHTML(txt); return; }
     const { html, secoes } = mdHTML(txt);
     corpo.innerHTML = aviso + html;
+    irParaItem();
     if (secoes.length > 1) {
       const nav = leitor.querySelector('.leitor-secoes');
       nav.innerHTML = secoes.map(s => `<button data-alvo="${s.id}">${esc(s.nome)}${s.n != null ? ` <b>${s.n}</b>` : ''}</button>`).join('');
@@ -779,6 +873,16 @@ async function renderLeitor() {
     if (leitorChave !== chave) return;
     corpo.innerHTML = `<p class="lead">Não deu para abrir o relatório aqui. Ele continua disponível no GitHub.</p><a class="botao" href="${url}" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a>`;
   }
+}
+function irParaItem() {
+  if (estado.item == null) return;
+  const el = leitor.querySelector('#item-' + estado.item);
+  if (!el) return;
+  leitor.querySelectorAll('.filtros button').forEach((x, i) => x.setAttribute('aria-pressed', i === 0));
+  leitor.querySelectorAll('.cartao[data-nivel]').forEach(c => { c.hidden = false; });
+  el.scrollIntoView({ block: 'start' });
+  el.classList.remove('marcado'); void el.offsetWidth; el.classList.add('marcado');
+  el.focus({ preventScroll: true });
 }
 leitor.addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -810,7 +914,8 @@ function aoMudar(primeira) {
     const c = CIDADES.find(x => x.id === partes[0]);
     const rel = partes[1] && c.relatorios.length ? Math.max(0, Math.min(+partes[1] - 1, c.relatorios.length - 1)) : null;
     const ler = rel != null && (partes[2] === 'ler' || partes[2] === 'dados') ? partes[2] : null;
-    Object.assign(estado, { vista: 'cidade', cidade: partes[0], rel, ler });
+    const item = ler === 'ler' && /^\d+$/.test(partes[3] || '') ? +partes[3] : null;
+    Object.assign(estado, { vista: 'cidade', cidade: partes[0], rel, ler, item });
     if (celular()) painel.classList.remove('recolhido');
     dest = mudouCidade || !voo ? camCidade(partes[0]) : null;
   } else {
@@ -845,10 +950,46 @@ function pegar(e) {
   const hit = ray.intersectObjects(malhasClicaveis, false)[0];
   return hit ? hit.object.userData.cidade : null;
 }
-canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { sobre = pegar(e); canvas.style.cursor = sobre ? 'pointer' : ''; } });
+let sobreItem = null;
+const dica = $('#dica');
+const NOME_ITEM = { vermelho: 'Alerta vermelho', laranja: 'Alerta laranja', amarelo: 'Alerta amarelo', acompanhar: 'Para acompanhar', interno: 'Alerta interno' };
+function itemPerto(e, raio) {
+  if (!matItens || matItens.uniforms.uRev.value < .5) return null;
+  const r = canvas.getBoundingClientRect();
+  let melhor = null, dm = raio;
+  for (const p of pontosItens) {
+    vec.set(p.x, ALT, p.z).project(camera);
+    if (vec.z > 1) continue;
+    const d = Math.hypot((vec.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - vec.y) / 2 * r.height - (e.clientY - r.top));
+    if (d < dm) { dm = d; melhor = p; }
+  }
+  return melhor;
+}
+function mostrarDica(p, e) {
+  if (!p) { dica.hidden = true; return; }
+  const it = p.item, nivel = it.tipo === 'alerta' ? it.nivel : 'contrato';
+  dica.innerHTML = `<span class="nivel n-${nivel}">${it.tipo === 'alerta' ? (NOME_ITEM[it.nivel] || 'Alerta') : 'Contrato monitorado'}</span>
+    <b>${esc(it.titulo)}</b><small>${esc(p.cidade.nome)}${it.status ? ', ' + esc(it.status) : ''}. Clique para ler.</small>`;
+  dica.hidden = false;
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  dica.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - w - 10)}px, ${Math.max(e.clientY - h - 14, 56)}px)`;
+}
+const abrirItem = p => ir(`#/${p.cidade.id}/${p.rel + 1}/ler/${p.item.k}`);
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  if (e.buttons) { sobreItem = null; dica.hidden = true; return; }
+  sobreItem = itemPerto(e, 10);
+  if (sobreItem) { ocioso = 0; controls.autoRotate = false; } // o ponto não foge do mouse
+  sobre = sobreItem ? null : pegar(e);
+  mostrarDica(sobreItem, e);
+  canvas.style.cursor = sobreItem || sobre ? 'pointer' : '';
+});
+canvas.addEventListener('pointerleave', () => { sobreItem = null; dica.hidden = true; });
 canvas.addEventListener('pointerdown', e => { apertou = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointerup', e => {
   if (!apertou || Math.hypot(e.clientX - apertou.x, e.clientY - apertou.y) > 6) return;
+  const p = (e.pointerType === 'mouse' && sobreItem) || itemPerto(e, e.pointerType === 'mouse' ? 10 : 18);
+  if (p && p.rel >= 0) { dica.hidden = true; abrirItem(p); return; }
   const id = pegar(e);
   if (id && id !== estado.cidade) ir('#/' + id);
 });
@@ -945,6 +1086,13 @@ function quadro() {
       m.contorno.material.color.set(ativo ? 0xffd400 : 0xffffff);
     }
     m.tag.el.classList.toggle('foco', quente);
+  }
+  if (matItens) {
+    const u = matItens.uniforms;
+    u.uT.value = tempo;
+    u.uRev.value = Math.min(1, Math.max(0, (introT - .55) / .3));
+    u.uPxKm.value = innerHeight / (2 * dist * Math.tan(camera.fov * RAD / 2));
+    u.uSel.value = sobreItem ? pontosItens.indexOf(sobreItem) : -1;
   }
   for (const r of rotas) {
     r.mat.uniforms.uT.value = tempo;
