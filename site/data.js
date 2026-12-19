@@ -133,7 +133,7 @@ window.CIDADES = [
         { v: '8 de 11', d: 'vereadores de 2020 se reelegeram em 2024; em 2020 tinham sido 4 de 11.' },
         { v: '66.618', d: 'votos nominais válidos para vereador em 2024, em 33 locais de votação.' }
       ],
-      limite: 'São votos e candidaturas, não dizem nada sobre a conduta de candidato ou eleito. Em 9 candidaturas de 2016 e 2020 a soma das seções não bate com o total válido do TSE; a diferença está registrada, não corrigida. Votos de legenda, branco e nulo ficam separados. Os locais de votação não têm coordenadas na fonte, por isso não aparecem no mapa.',
+      limite: 'São votos e candidaturas, não dizem nada sobre a conduta de candidato ou eleito. Em 9 candidaturas de 2016 e 2020 a soma das seções não bate com o total válido do TSE; a diferença está registrada, não corrigida. Votos de legenda, branco e nulo ficam separados. As coordenadas das escolas vêm do cadastro de locais de votação do TSE (eleitorado_local_votacao); 1 local de 2024 não tem coordenada lá e fica fora do mapa. Mapa por escola, dossiê, comparador e exportação na página Eleições (site/eleicoes.html).',
       tipo: 'Base de dados',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/inteligencia-eleitoral/README.md',
       base: {
@@ -169,7 +169,14 @@ window.CIDADES = [
           { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/historico_candidatos.json', sobre: 'Histórico de votos, em JSON.' },
           { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/indice_concentracao.json', sobre: 'Concentração dos votos, em JSON.' },
           { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/locais.json', sobre: 'Locais de votação, em JSON.' },
-          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/partidos_por_ano.json', sobre: 'Partidos por ano, em JSON.' }
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/partidos_por_ano.json', sobre: 'Partidos por ano, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/INSTRUCOES-PARA-OUTRAS-IAS.md', sobre: 'Instruções para outras IAs lerem e contribuírem com a base.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/votos_por_secao_2016.csv', sobre: 'Votos de cada candidatura em cada seção eleitoral, 2016.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/votos_por_secao_2020.csv', sobre: 'Votos de cada candidatura em cada seção eleitoral, 2020.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/csv/votos_por_secao_2024.csv', sobre: 'Votos de cada candidatura em cada seção eleitoral, 2024.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/votos_por_local_2016.json', sobre: 'Votos por local de votação em 2016, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/votos_por_local_2020.json', sobre: 'Votos por local de votação em 2020, em JSON.' },
+          { caminho: 'cidades/franco-da-rocha/inteligencia-eleitoral/json/votos_por_local_2024.json', sobre: 'Votos por local de votação em 2024, em JSON.' }
         ]
       }
     }, {

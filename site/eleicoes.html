@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eleições para vereador em Franco da Rocha: Pega-pega Prefeituras</title>
+<meta name="description" content="Votos para vereador em Franco da Rocha em 2016, 2020 e 2024, por escola, candidato e partido, com os arquivos oficiais do TSE.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="eleicoes.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="./#/">
+    <span class="marca-a">Pega-pega</span><span class="marca-b">Prefeituras</span>
+  </a>
+  <nav class="menu">
+    <a href="./#/franco-da-rocha">Mapa</a>
+    <a href="eleicoes.html" class="ativo">Eleições</a>
+    <a href="https://github.com/megagarra/Pega-pega-prefeituras/blob/main/regras.md" target="_blank" rel="noopener" class="sogrande">Como conferimos</a>
+  </nav>
+</header>
+
+<div class="cabeca">
+  <div class="cabeca-txt">
+    <h1>Eleições para vereador</h1>
+    <p>Franco da Rocha, 2016, 2020 e 2024. Votos oficiais do TSE, seção por seção, somados por local de votação.</p>
+  </div>
+  <nav class="abas" id="abas" aria-label="Seções">
+    <a href="#/" data-v="mapa">Mapa por escola</a>
+    <a href="#/candidatos" data-v="candidatos">Candidatos</a>
+    <a href="#/comparar" data-v="comparar">Comparar</a>
+    <a href="#/concentracao" data-v="concentracao">Concentração</a>
+    <a href="#/dados" data-v="dados">Dados e exportação</a>
+  </nav>
+</div>
+
+<main id="vista" class="vista" tabindex="-1"></main>
+
+<footer class="rodape">
+  <p><b>Fonte:</b> <span id="fonte"></span>. Coleta em <span id="coleta"></span>.</p>
+  <p>Votos e candidaturas não dizem nada sobre a conduta de quem concorreu ou se elegeu. Em 9 candidaturas de 2016 e 2020 a soma das seções não bate com o total válido do TSE; a diferença está registrada na base, não corrigida.</p>
+  <p><a id="pasta" target="_blank" rel="noopener">Base completa no repositório</a></p>
+</footer>
+
+<div id="dica" class="dica" hidden></div>
+
+<script src="geo.js"></script>
+<script src="eleicoes/franco-da-rocha.js"></script>
+<script src="eleicoes/xlsx.js"></script>
+<script src="eleicoes.js"></script>
+</body>
+</html>
