@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three": "./vendor/three.module.min.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
 } }
 </script>
 </head>
@@ -52,11 +52,26 @@
 </div>
 
 <div id="semgl" class="semgl" hidden>
-  <p>Seu navegador não abriu o mapa 3D. A lista de prefeituras continua disponível no painel.</p>
+  <p>O mapa 3D não abriu neste navegador. Tente atualizar a página ou usar outro navegador. A lista dos relatórios está no painel.</p>
 </div>
 
 <script src="data.js"></script>
 <script src="geo.js"></script>
 <script type="module" src="app.js"></script>
+<script>
+// Se o mapa 3D não abrir (navegador antigo, bloqueio ou erro), mostra a lista simples dos relatórios.
+setTimeout(function () {
+  if (window.__mapaOk) return;
+  document.body.classList.remove('carregando');
+  var aviso = document.getElementById('semgl');
+  aviso.hidden = false;
+  var h = '<h1 class="titulo">Pega-pega Prefeituras</h1><p class="sub">O que os documentos oficiais mostram</p><ul class="lista" style="margin-top:22px">';
+  (window.CIDADES || []).forEach(function (c) {
+    var r = c.relatorios[0];
+    h += '<li><a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="' + (r ? r.arquivo : c.pasta) + '"><span class="mais">+</span><span class="nome">' + c.nome + '<small>' + c.uf + '</small></span><span class="qtd">' + (c.relatorios.length ? c.relatorios.length + (c.relatorios.length > 1 ? ' relatórios' : ' relatório') : 'sem relatório') + '</span></a></li>';
+  });
+  document.getElementById('painelConteudo').innerHTML = h + '</ul>';
+}, 7000);
+</script>
 </body>
 </html>

@@ -750,7 +750,9 @@ if (renderer) {
     aviso.hidden = false;
     setTimeout(esconderAviso, 9000);
   }, CALMO ? 0 : 4200);
+  window.__mapaOk = true;
   quadro();
 } else {
+  window.__mapaOk = true;
   renderPainel();
 }
