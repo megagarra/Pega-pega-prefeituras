@@ -12,3 +12,6 @@ Cruzar as bases coletadas e transformar dado bruto em indício documentado, sem 
 
 ## Entrega
 Relatório com método, números reconferidos a partir das linhas, limites e a pergunta aberta de cada indício.
+
+## Frente eleitoral
+Agregue seção → local de votação (escola), separe nominal, legenda, branco e nulo, e ligue a mesma pessoa entre eleições por identidade confirmada, nunca por nome parecido. Entregue rankings, histórico com crescimento, índice de concentração (HHI e % nas escolas mais fortes), dossiê por candidato e comparador entre anos. Simulação de chapa é cenário com voto passado, não previsão: mostre quociente, cota de gênero de 30%, sobreposição territorial por escola e a suposição de transferência de voto.

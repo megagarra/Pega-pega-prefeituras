@@ -12,3 +12,6 @@ Conferir o trabalho dos outros agentes antes de qualquer publicação.
 
 ## Entrega
 Lista de correções aplicadas e pontos que continuam sem prova.
+
+## Frente eleitoral
+Confira a soma dos votos por seção/local contra o total municipal oficial de cada candidato; divergência fica registrada, nunca corrigida inventando número. Caçe: nominal somado com legenda sem declarar, percentual sem base declarada, candidato ligado a homônimo, coordenada ou foto inventada, escola associada a bairro sem fonte, e simulação de chapa apresentada como previsão ou sem quociente e cota de gênero.

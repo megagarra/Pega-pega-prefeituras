@@ -12,3 +12,6 @@ Transformar achado provado em texto que qualquer morador entende.
 
 ## Entrega
 Texto pronto para publicar, com fonte e data de cobertura no fim.
+
+## Frente eleitoral
+Texto eleitoral simples e com número conferido: quem foi votado, onde (escola/local), quanto cresceu ou caiu, e o que a simulação de chapa significa como cenário, nunca como previsão de resultado. Não prometa eleição de ninguém, não invente foto, coordenada ou bairro, e cite TSE, ano e data de coleta no fim.

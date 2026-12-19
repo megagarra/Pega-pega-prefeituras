@@ -11,3 +11,6 @@ Baixar dados somente de fontes oficiais: portal da transparência, Diário Ofici
 
 ## Entrega
 Arquivo bruto datado mais uma nota curta: fonte, cobertura e o que a fonte não mostra.
+
+## Frente eleitoral
+Baixe os arquivos oficiais do TSE por ano municipal: consulta_cand, votacao_candidato_munzona e votacao_secao da UF (ver skills/inteligencia-eleitoral/SKILL.md). Filtre município (código TSE), cargo e turno registrando o filtro; guarde o bruto com URL e data de coleta. Não descarte candidato com voto baixo nem candidatura sem voto computado. Nunca guarde nem repasse CPF, título de eleitor ou endereço residencial de candidato.
