@@ -22,7 +22,7 @@ function km(a, b) { // distância real entre dois pontos {lat, lon}
 const SIGLAS = { 11: 'RO', 12: 'AC', 13: 'AM', 14: 'RR', 15: 'PA', 16: 'AP', 17: 'TO', 21: 'MA', 22: 'PI', 23: 'CE', 24: 'RN', 25: 'PB', 26: 'PE', 27: 'AL', 28: 'SE', 29: 'BA', 31: 'MG', 32: 'ES', 33: 'RJ', 35: 'SP', 41: 'PR', 42: 'SC', 43: 'RS', 50: 'MS', 51: 'MT', 52: 'GO', 53: 'DF' };
 
 // ---------- Estado ----------
-const estado = { vista: 'geral', cidade: null, rel: 0, aba: 'lugar', regiao: null };
+const estado = { vista: 'geral', cidade: null, rel: null, ler: null, aba: 'lugar', regiao: null };
 const painel = $('#painel'), conteudo = $('#painelConteudo');
 const celular = () => innerWidth <= 760;
 
@@ -510,10 +510,84 @@ const peso = t => (t.tipo === 'dado' ? 5 : t.tipo === 'cidade' ? (t.cidade.id ==
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const nRel = c => c.relatorios.length ? c.relatorios.length + (c.relatorios.length > 1 ? ' relatórios' : ' relatório') : 'sem relatório';
 const ordenadas = () => CIDADES.slice().sort((a, b) => b.relatorios.length - a.relatorios.length || a.nome.localeCompare(b.nome));
+const NIVEIS = [
+  { id: 'vermelho', um: 'vermelho', varios: 'vermelhos' },
+  { id: 'amarelo', um: 'amarelo', varios: 'amarelos' },
+  { id: 'acompanhar', um: 'para acompanhar', varios: 'para acompanhar' },
+  { id: 'interno', um: 'interno', varios: 'internos' }
+];
+const ESPACO = 'Espaço completo';
+const ufNome = uf => ({ SP: 'São Paulo', PI: 'Piauí' }[uf] || uf);
 function itemCidade(c) {
   const reg = REGIOES.find(r => r.id === c.regiao);
   return `<li><button class="item ${c.alerta ? 'alerta-' + c.alerta : ''} ${c.relatorios.length ? '' : 'vazio'}" data-ir="#/${c.id}" data-foco="${c.id}">
     <span class="mais">+</span><span class="nome">${esc(c.nome)}<small>${c.uf}${reg ? ', ' + esc(reg.nome) : ''}</small></span><span class="qtd">${nRel(c)}</span></button></li>`;
+}
+function itemRel(c, r, i) {
+  return `<li><button class="item item-rel" data-ir="#/${c.id}/${i + 1}" data-foco="${c.id}">
+    <span class="nome"><em class="tipo">${esc(r.tipo || 'Relatório')}</em>${esc(r.titulo)}<small>${esc(r.cobertura)}</small></span><span class="seta" aria-hidden="true">›</span></button></li>`;
+}
+function barraNiveis(ct) {
+  const ns = NIVEIS.filter(n => ct[n.id]);
+  const txt = ns.map(n => `${ct[n.id]} ${ct[n.id] > 1 ? n.varios : n.um}`);
+  return `<div class="niveis" role="img" aria-label="Alertas: ${txt.join(', ')}">${ns.map(n => `<i class="n-${n.id}" style="flex:${ct[n.id]}"></i>`).join('')}</div>
+    <p class="legenda">${ns.map((n, k) => `<span class="n-${n.id}">${txt[k]}</span>`).join('')}</p>`;
+}
+const totalNiveis = ct => Object.values(ct || {}).reduce((a, b) => a + b, 0);
+function espacoHTML(c, r, i) {
+  const extra = (r.fatos || []).slice(1).map(f => `${f.v} ${f.d.replace(/\.$/, '')}`).join(', ');
+  return `<section class="espaco" aria-labelledby="esp-${c.id}">
+    <h2 id="esp-${c.id}" class="secao">Espaço de fiscalização</h2>
+    <p class="espaco-txt">Tudo o que está sendo acompanhado em ${esc(c.nome)}. ${esc(r.cobertura)}.</p>
+    ${r.contagem ? `<p class="espaco-num"><b>${totalNiveis(r.contagem)}</b> alertas</p>${barraNiveis(r.contagem)}` : ''}
+    ${extra ? `<p class="espaco-extra">${esc(extra)}.</p>` : ''}
+    <div class="acoes"><button class="botao" data-ir="#/${c.id}/${i + 1}/ler">Abrir o espaço</button><button class="botao sec" data-ir="#/${c.id}/${i + 1}">Fonte e limites</button></div>
+  </section>`;
+}
+function cidadeHTML(c) {
+  const reg = REGIOES.find(r => r.id === c.regiao);
+  let h = `<button class="voltar" data-ir="${reg ? '#/regiao/' + reg.id : '#/'}">← ${reg ? esc(reg.nome) : 'Todas as prefeituras'}</button>
+    <h1 class="titulo">${esc(c.nome)}</h1>
+    <p class="sub">${ufNome(c.uf)}${reg ? ', ' + esc(reg.sub || reg.nome) : ''}</p>
+    ${c.alerta ? `<span class="selo ${c.alerta}">Alerta ${c.alerta}</span>` : ''}`;
+  if (!c.relatorios.length) {
+    return h + `<p class="vazio-txt">Ainda não há relatório publicado para ${esc(c.nome)}. Os achados só entram aqui depois de conferidos.</p>
+      <a class="botao sec" href="${c.pasta}" target="_blank" rel="noopener">Ver a pasta da cidade</a>`;
+  }
+  const todos = c.relatorios.map((r, i) => ({ r, i }));
+  const outros = todos.filter(x => x.r.tipo !== ESPACO);
+  const esp = todos.find(x => x.r.tipo === ESPACO);
+  if (outros.length) h += `<h2 class="secao">${outros.length > 1 ? outros.length + ' relatórios' : '1 relatório'}</h2>
+    <ul class="lista indice">${outros.map(x => itemRel(c, x.r, x.i)).join('')}</ul>`;
+  if (esp) h += espacoHTML(c, esp.r, esp.i);
+  return h;
+}
+function detalheHTML(c, i) {
+  const r = c.relatorios[i], n = c.relatorios.length;
+  let h = `<button class="voltar" data-ir="#/${c.id}">← ${esc(c.nome)}</button>
+    <p class="tipo">${esc(r.tipo || 'Relatório')}</p>
+    <h1 class="titulo t-rel">${esc(r.titulo)}</h1>
+    <p class="quando">${esc(r.cobertura)}</p>`;
+  if (r.contagem) h += `<div class="bloco">${barraNiveis(r.contagem)}</div>`;
+  if (r.fatos?.length) h += `<div class="fatos">${r.fatos.map(f => `<div class="fato"><b>${esc(f.v)}</b><span>${esc(f.d)}</span></div>`).join('')}</div>`;
+  if (r.estagios) {
+    const e = r.estagios, pct = Math.min(100, e.pago / e.contratado * 100);
+    h += `<div class="estagios"><dl><dt>Contratado</dt><dd>${esc(e.contratadoTxt)}</dd><dt>Pago ${esc(e.pagoAte)}</dt><dd>${esc(e.pagoTxt)}</dd></dl>
+      <div class="barra" role="img" aria-label="Pago: ${pct.toFixed(0)}% do contratado"><i style="width:${pct}%"></i></div><p>${esc(e.faltam)}</p></div>`;
+  }
+  if (r.alerta) h += `<p class="caixa-alerta ${r.alerta.nivel}"><b>Alerta ${esc(r.alerta.nivel)}.</b> ${esc(r.alerta.texto)}</p>`;
+  h += `<div class="nao-prova"><h2>O que isto não prova</h2><p>${esc(r.limite)}</p></div>
+    <dl class="meta"><dt>Fonte</dt><dd>${esc(r.fonte)}</dd><dt>Cobertura</dt><dd>${esc(r.cobertura)}</dd></dl>
+    <div class="acoes"><button class="botao" data-ir="#/${c.id}/${i + 1}/ler">${r.tipo === ESPACO ? 'Abrir o espaço' : 'Ler o relatório'}</button>${r.dados ? `<button class="botao sec" data-ir="#/${c.id}/${i + 1}/dados">Ver a planilha</button>` : ''}</div>
+    <a class="externo" href="${r.arquivo}" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a>`;
+  if (n > 1) {
+    const ant = i > 0 ? c.relatorios[i - 1] : null, prox = i < n - 1 ? c.relatorios[i + 1] : null;
+    h += `<nav class="vizinhos" aria-label="Outros relatórios de ${esc(c.nome)}">
+      ${ant ? `<button data-ir="#/${c.id}/${i}"><span>‹ Anterior</span>${esc(ant.titulo)}</button>` : '<span></span>'}
+      ${prox ? `<button class="prox" data-ir="#/${c.id}/${i + 2}"><span>Próximo ›</span>${esc(prox.titulo)}</button>` : ''}
+    </nav>`;
+  }
+  return h;
 }
 function renderPainel() {
   let h = '';
@@ -525,7 +599,8 @@ function renderPainel() {
         <button data-aba="relatorio" aria-pressed="${estado.aba === 'relatorio'}">Por relatório</button>
       </div>`;
     if (estado.aba === 'lugar') h += `<ul class="lista">${ordenadas().map(itemCidade).join('')}</ul>`;
-    else h += `<ul class="lista">${CIDADES.flatMap(c => c.relatorios.map((r, i) => `<li><button class="item" data-ir="#/${c.id}/${i + 1}" data-foco="${c.id}"><span class="mais">+</span><span class="nome">${esc(r.titulo)}<small>${esc(c.nome)}, ${c.uf}</small></span><span class="qtd"></span></button></li>`)).join('')}</ul>`;
+    else h += ordenadas().filter(c => c.relatorios.length).map(c => `<h2 class="secao">${esc(c.nome)}, ${c.uf}</h2>
+      <ul class="lista indice">${c.relatorios.map((r, i) => itemRel(c, r, i)).join('')}</ul>`).join('');
     h += `<p class="nota">Indício não é prova. Cada número traz a fonte oficial e a data de cobertura, e passa pelo mantenedor antes de entrar aqui.</p>`;
   } else if (estado.vista === 'regiao') {
     const g = GRUPOS.find(g => g.id === estado.regiao);
@@ -535,45 +610,185 @@ function renderPainel() {
       <ul class="lista" style="margin-top:22px">${g.cidades.slice().sort((a, b) => b.relatorios.length - a.relatorios.length).map(itemCidade).join('')}</ul>`;
   } else {
     const c = CIDADES.find(x => x.id === estado.cidade);
-    const reg = REGIOES.find(r => r.id === c.regiao);
-    h = `<button class="voltar" data-ir="${reg ? '#/regiao/' + reg.id : '#/'}">← ${reg ? esc(reg.nome) : 'Todas as prefeituras'}</button>
-      <h1 class="titulo">${esc(c.nome)}</h1>
-      <p class="sub">${c.uf === 'SP' ? 'São Paulo' : c.uf === 'PI' ? 'Piauí' : c.uf}${reg ? ', ' + esc(reg.sub || reg.nome) : ''}</p>
-      ${c.alerta ? `<span class="selo ${c.alerta}">Alerta ${c.alerta}</span>` : ''}`;
-    if (!c.relatorios.length) {
-      h += `<p class="vazio-txt">Ainda não há relatório publicado para ${esc(c.nome)}. Os achados só entram aqui depois de conferidos.</p>
-        <a class="ler" href="${c.pasta}" target="_blank" rel="noopener">Ver a pasta da cidade</a>`;
-    } else {
-      h += `<div class="relatorios">${c.relatorios.map((r, i) => relHTML(r, i, i === estado.rel)).join('')}</div>`;
-    }
+    h = estado.rel == null ? cidadeHTML(c) : detalheHTML(c, estado.rel);
   }
   conteudo.innerHTML = h;
   conteudo.scrollTop = 0;
-}
-function relHTML(r, i, aberto) {
-  let b = '';
-  if (aberto) {
-    b += `<div class="fatos">${(r.fatos || []).map(f => `<div class="fato"><b>${esc(f.v)}</b><span>${esc(f.d)}</span></div>`).join('')}</div>`;
-    if (r.estagios) {
-      const e = r.estagios, pct = Math.min(100, e.pago / e.contratado * 100);
-      b += `<div class="estagios"><dl><dt>Contratado</dt><dd>${esc(e.contratadoTxt)}</dd><dt>Pago ${esc(e.pagoAte)}</dt><dd>${esc(e.pagoTxt)}</dd></dl>
-        <div class="barra" role="img" aria-label="Pago: ${pct.toFixed(0)}% do contratado"><i style="width:${pct}%"></i></div><p>${esc(e.faltam)}</p></div>`;
-    }
-    if (r.alerta) b += `<p class="caixa-alerta ${r.alerta.nivel}"><b>Alerta ${esc(r.alerta.nivel)}.</b> ${esc(r.alerta.texto)}</p>`;
-    b += `<div class="meta"><div><h3>Fonte</h3>${esc(r.fonte)}</div><div><h3>Cobertura</h3>${esc(r.cobertura)}</div><div><h3>O que isto não prova</h3>${esc(r.limite)}</div></div>
-      <a class="ler" href="${r.arquivo}" target="_blank" rel="noopener">Ler o relatório completo</a>${r.dados ? `
-      <a class="ler dados" href="${r.dados}" target="_blank" rel="noopener">Ver os dados (CSV)</a>` : ''}`;
-  }
-  return `<div class="rel ${aberto ? 'aberto' : ''}"><button class="item" data-rel="${i}" aria-expanded="${aberto}"><span class="mais">${aberto ? '−' : '+'}</span><span class="nome">${esc(r.titulo)}<small>${esc(r.cobertura)}</small></span><span class="qtd"></span></button><div class="corpo">${b}</div></div>`;
 }
 conteudo.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.ir) ir(b.dataset.ir);
   else if (b.dataset.aba) { estado.aba = b.dataset.aba; renderPainel(); }
-  else if (b.dataset.rel) {
-    const i = +b.dataset.rel;
-    ir(`#/${estado.cidade}/${i + 1}`);
+});
+
+// ---------- Leitor: o relatório inteiro dentro do site ----------
+const leitor = $('#leitor');
+const REPO = 'https://raw.githubusercontent.com/megagarra/Pega-pega-prefeituras/main/';
+const caminhoRepo = url => String(url).replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(blob|tree)\/[^/]+\//, '');
+let leitorChave = null;
+async function baixar(p) {
+  // No ar o site serve cidades/ ao lado do mapa; no computador, a pasta fica um nível acima; por último, o GitHub.
+  for (const base of [location.pathname.includes('/site/') ? '../' : '', REPO]) {
+    try {
+      const res = await fetch(base + p, { cache: 'no-cache' });
+      if (!res.ok) continue;
+      const t = await res.text();
+      if (!/^\s*<(!doctype|html)/i.test(t)) return t;
+    } catch { /* tenta o próximo */ }
+  }
+  throw new Error('sem acesso');
+}
+const fmtData = d => d.replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1');
+const hostDe = u => { try { return new URL(u.replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch { return u; } };
+function inline(s) {
+  let t = esc(s);
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`);
+  t = t.replace(/(^|[\s(;:])(https?:\/\/[^\s<)]+[^\s<).,;])/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener noreferrer">${hostDe(u)}</a>`);
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+  return t;
+}
+const NOME_NIVEL = { vermelho: 'Vermelho', amarelo: 'Amarelo', interno: 'Interno', acompanhar: 'Acompanhar', laranja: 'Laranja' };
+function mdHTML(txt) {
+  const out = [], secoes = [], contagem = {};
+  let alvo = out, card = null, lista = null, tabela = null, modo = '';
+  const fechaTabela = () => {
+    if (!tabela) return;
+    const linhas = tabela.filter(l => !/^\|?\s*:?-{2,}/.test(l)).map(l => l.replace(/^\||\|$/g, '').split('|').map(x => x.trim()));
+    const [cab, ...corpo] = linhas;
+    const num = x => /^[-–]?\s*(R\$\s*)?[\d.,]+\s*(%|mi|mil)?$/.test(x);
+    alvo.push(`<div class="tabela"><table><thead><tr>${cab.map(x => `<th>${inline(x)}</th>`).join('')}</tr></thead><tbody>${corpo.map(l => `<tr>${l.map(x => `<td${num(x) ? ' class="num"' : ''}>${inline(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    tabela = null;
+  };
+  const fechaLista = () => { if (lista) { alvo.push(`<${lista.tag}${lista.cls ? ` class="${lista.cls}"` : ''}>${lista.itens.join('')}</${lista.tag}>`); lista = null; } };
+  const fechaCard = () => {
+    fechaLista(); fechaTabela();
+    if (!card) return;
+    out.push(`<article class="cartao${card.nivel ? ' n-' + card.nivel : ''}"${card.alerta ? ` data-nivel="${card.nivel}"` : ''}>
+      ${card.nivel ? `<span class="nivel n-${card.nivel}">${NOME_NIVEL[card.nivel] || esc(card.nivel)}</span>` : ''}<h3>${inline(card.titulo)}</h3>${card.partes.join('')}</article>`);
+    card = null; alvo = out;
+  };
+  const poeItem = (tag, cls, html) => {
+    if (!lista || lista.tag !== tag || lista.cls !== cls) { fechaLista(); lista = { tag, cls, itens: [] }; }
+    lista.itens.push(html);
+  };
+  for (const linha of txt.replace(/\r/g, '').split('\n')) {
+    let m;
+    if (!/^\s*\|/.test(linha)) fechaTabela();
+    if (/^\s*$/.test(linha)) { fechaLista(); continue; }
+    if (/^# /.test(linha)) { fechaCard(); continue; }
+    if ((m = linha.match(/^## (.+)/))) {
+      fechaCard();
+      const t = m[1].trim(), n = t.match(/\((\d+)\)\s*$/), nome = t.replace(/\s*\(\d+\)\s*$/, '');
+      const id = 'sec-' + secoes.length;
+      if (secoes.some(s => s.nome === nome)) continue; // títulos repetidos no arquivo
+      secoes.push({ id, nome, n: n ? +n[1] : null });
+      modo = /^alertas/i.test(nome) ? 'alertas' : /^(linha do tempo|verifica)/i.test(nome) ? 'tempo' : '';
+      out.push(`<h2 id="${id}" class="sec">${inline(nome)}${n ? ` <span>${n[1]}</span>` : ''}</h2>${modo === 'alertas' ? '%%FILTROS%%' : ''}`);
+      continue;
+    }
+    if ((m = linha.match(/^#{3,} (?:\[([^\]]+)\]\s*)?(.+)/))) {
+      fechaCard();
+      const nivel = m[1] ? m[1].toLowerCase() : null;
+      card = { nivel, titulo: m[2], partes: [], alerta: !!nivel && modo === 'alertas' };
+      if (card.alerta) contagem[nivel] = (contagem[nivel] || 0) + 1;
+      alvo = card.partes;
+      continue;
+    }
+    if (/^\s*\|/.test(linha)) { fechaLista(); (tabela ||= []).push(linha.trim()); continue; }
+    if ((m = linha.match(/^\s*[-*] (.+)/))) {
+      const item = m[1];
+      let k;
+      if (modo === 'tempo' && !card && (k = item.match(/^\*\*(\d{4}-\d{2}-\d{2})(?:T[\d:.]+Z?)?\s*(?:—\s*)?(.*?):\*\*\s*(.*)$/))) {
+        const tit = k[2].replace(/^\((.*)\)$/, '$1');
+        poeItem('ol', 'linha-tempo', `<li><time datetime="${k[1]}">${fmtData(k[1])}</time>${tit ? `<strong>${inline(tit)}</strong>` : ''}<p>${inline(k[3])}</p></li>`);
+      } else if (card && (k = item.match(/^\*\*([^*]{1,40}):\*\*\s*(.*)$/) || item.match(/^([A-ZÀ-Ú][\wÀ-ú/ ]{1,24}):\s+(.*)$/))) {
+        poeItem('dl', 'campos', `<div><dt>${inline(k[1])}</dt><dd>${inline(k[2])}</dd></div>`);
+      } else poeItem('ul', '', `<li>${inline(item)}</li>`);
+      continue;
+    }
+    if ((m = linha.match(/^\s*\d+\. (.+)/))) { poeItem('ol', 'numerada', `<li>${inline(m[1])}</li>`); continue; }
+    fechaLista();
+    alvo.push(`<p>${inline(linha.replace(/^\\\*/, '*'))}</p>`);
+  }
+  fechaCard();
+  const ns = NIVEIS.filter(n => contagem[n.id]).concat(Object.keys(contagem).filter(k => !NIVEIS.some(n => n.id === k)).map(k => ({ id: k, um: k })));
+  const filtros = ns.length > 1 ? `<div class="filtros" role="group" aria-label="Mostrar alertas por nível">
+    <button data-filtro="" aria-pressed="true">Todos <b>${totalNiveis(contagem)}</b></button>
+    ${ns.map(n => `<button data-filtro="${n.id}" aria-pressed="false" class="n-${n.id}">${NOME_NIVEL[n.id] || esc(n.id)} <b>${contagem[n.id]}</b></button>`).join('')}</div>` : '';
+  return { html: out.join('\n').replace('%%FILTROS%%', filtros), secoes };
+}
+function csvHTML(txt) {
+  const linhas = txt.replace(/\r/g, '').trim().split('\n').map(l => {
+    const cel = []; let atual = '', aspas = false;
+    for (const ch of l) {
+      if (ch === '"') aspas = !aspas;
+      else if (ch === ',' && !aspas) { cel.push(atual); atual = ''; }
+      else atual += ch;
+    }
+    cel.push(atual);
+    return cel;
+  });
+  const [cab, ...corpo] = linhas;
+  const num = x => /^-?[\d.]+$/.test(x);
+  const col = cab.findIndex(x => /^valor$/i.test(x.trim()));
+  const br = (x, j) => j === col && num(x) ? Number(x).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : x;
+  return `<p class="lead">Planilha publicada no repositório, com os números do relatório. A coluna de valor aparece no formato brasileiro; o resto está como no arquivo.</p>
+    <div class="tabela"><table><thead><tr>${cab.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead>
+    <tbody>${corpo.map(l => `<tr>${l.map((x, j) => `<td${j === col ? ' class="num"' : ''}>${esc(br(x, j))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+async function renderLeitor() {
+  const c = CIDADES.find(x => x.id === estado.cidade);
+  const r = c && estado.rel != null ? c.relatorios[estado.rel] : null;
+  const url = r && (estado.ler === 'dados' ? r.dados : estado.ler === 'ler' ? r.arquivo : null);
+  if (!url) {
+    if (!leitor.hidden) { leitor.hidden = true; document.body.classList.remove('lendo'); }
+    leitorChave = null;
+    return;
+  }
+  const chave = estado.ler + url;
+  leitor.hidden = false;
+  document.body.classList.add('lendo');
+  if (chave === leitorChave) return;
+  leitorChave = chave;
+  const volta = `#/${c.id}/${estado.rel + 1}`;
+  const titulo = estado.ler === 'dados' ? 'Planilha: ' + r.titulo : r.titulo;
+  leitor.innerHTML = `<header class="leitor-topo">
+      <div class="leitor-tit"><p class="tipo">${esc(r.tipo || 'Relatório')}, ${esc(c.nome)}</p><h2 id="leitorTitulo">${esc(titulo)}</h2><p class="quando">${esc(r.cobertura)}</p></div>
+      <button class="fechar" data-ir="${volta}" aria-label="Fechar e voltar ao resumo">×</button>
+    </header>
+    <nav class="leitor-secoes" aria-label="Partes do relatório" hidden></nav>
+    <div class="leitor-corpo" tabindex="-1"><div class="texto"><p class="lead">Abrindo o relatório…</p></div></div>
+    <footer class="leitor-pe"><a href="${url}" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a></footer>`;
+  leitor.querySelector('.fechar').focus({ preventScroll: true });
+  const corpo = leitor.querySelector('.texto');
+  const aviso = `<div class="nao-prova"><h2>O que isto não prova</h2><p>${esc(r.limite)}</p></div>`;
+  try {
+    const txt = await baixar(caminhoRepo(url));
+    if (leitorChave !== chave) return;
+    if (estado.ler === 'dados') { corpo.innerHTML = aviso + csvHTML(txt); return; }
+    const { html, secoes } = mdHTML(txt);
+    corpo.innerHTML = aviso + html;
+    if (secoes.length > 1) {
+      const nav = leitor.querySelector('.leitor-secoes');
+      nav.innerHTML = secoes.map(s => `<button data-alvo="${s.id}">${esc(s.nome)}${s.n != null ? ` <b>${s.n}</b>` : ''}</button>`).join('');
+      nav.hidden = false;
+    }
+  } catch {
+    if (leitorChave !== chave) return;
+    corpo.innerHTML = `<p class="lead">Não deu para abrir o relatório aqui. Ele continua disponível no GitHub.</p><a class="botao" href="${url}" target="_blank" rel="noopener">Abrir o arquivo no GitHub</a>`;
+  }
+}
+leitor.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.ir) ir(b.dataset.ir);
+  else if (b.dataset.alvo) leitor.querySelector('#' + b.dataset.alvo)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  else if (b.dataset.filtro != null) {
+    const f = b.dataset.filtro;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    leitor.querySelectorAll('.cartao[data-nivel]').forEach(el => { el.hidden = !!f && el.dataset.nivel !== f; });
   }
 });
 let focoLista = null;
@@ -582,35 +797,42 @@ conteudo.addEventListener('pointerleave', () => { focoLista = null; });
 $('#alca').addEventListener('click', () => { painel.classList.toggle('recolhido'); });
 
 // ---------- Rotas da página ----------
+let painelChave = null;
 function ir(h) { if (location.hash === h) aoMudar(); else location.hash = h; }
 function aoMudar(primeira) {
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   let dest;
   if (partes[0] === 'regiao' && GRUPOS.find(g => g.id === partes[1])) {
-    Object.assign(estado, { vista: 'regiao', regiao: partes[1], cidade: null });
+    Object.assign(estado, { vista: 'regiao', regiao: partes[1], cidade: null, rel: null, ler: null });
     dest = camGrupo(GRUPOS.find(g => g.id === partes[1]).cidades);
   } else if (partes[0] && mun[partes[0]]) {
     const mudouCidade = estado.cidade !== partes[0];
     const c = CIDADES.find(x => x.id === partes[0]);
-    const rel = Math.max(0, Math.min((+partes[1] || 1) - 1, c.relatorios.length - 1));
-    Object.assign(estado, { vista: 'cidade', cidade: partes[0], rel });
+    const rel = partes[1] && c.relatorios.length ? Math.max(0, Math.min(+partes[1] - 1, c.relatorios.length - 1)) : null;
+    const ler = rel != null && (partes[2] === 'ler' || partes[2] === 'dados') ? partes[2] : null;
+    Object.assign(estado, { vista: 'cidade', cidade: partes[0], rel, ler });
     if (celular()) painel.classList.remove('recolhido');
     dest = mudouCidade || !voo ? camCidade(partes[0]) : null;
   } else {
-    Object.assign(estado, { vista: 'geral', cidade: null, regiao: null });
+    Object.assign(estado, { vista: 'geral', cidade: null, regiao: null, rel: null, ler: null });
     if (celular()) painel.classList.add('recolhido');
     dest = camGeral();
   }
-  renderPainel();
+  const antes = painelChave;
+  painelChave = [estado.vista, estado.cidade, estado.regiao, estado.rel].join('/');
+  if (painelChave !== antes) renderPainel();
+  renderLeitor();
   const c = CIDADES.find(x => x.id === estado.cidade);
-  mostrarDados(c, c?.relatorios[estado.rel]);
+  mostrarDados(c, estado.rel != null ? c?.relatorios[estado.rel] : c?.relatorios.find(r => r.destaques));
   if (primeira) return dest;
   if (dest) voar(dest, estado.vista === 'cidade' ? 2.6 : 2.2);
 }
 addEventListener('hashchange', () => aoMudar());
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (estado.vista === 'cidade') { const c = CIDADES.find(x => x.id === estado.cidade); ir(c.regiao ? '#/regiao/' + c.regiao : '#/'); }
+  if (estado.ler) ir(`#/${estado.cidade}/${estado.rel + 1}`);
+  else if (estado.vista === 'cidade' && estado.rel != null) ir('#/' + estado.cidade);
+  else if (estado.vista === 'cidade') { const c = CIDADES.find(x => x.id === estado.cidade); ir(c.regiao ? '#/regiao/' + c.regiao : '#/'); }
   else if (estado.vista === 'regiao') ir('#/');
 });
 

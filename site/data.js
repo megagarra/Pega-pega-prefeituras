@@ -31,6 +31,7 @@ window.CIDADES = [
         { v: '20 de 21', d: 'em cargo comissionado ou função de coordenação; 15 admitidas em jan–fev/2025. 1 já era efetiva desde 2016.' }
       ],
       limite: 'Contratar apoiador para cargo comissionado não é crime por si. Voluntários e pagos por coligação, vereadores ou terceirizadas não aparecem nesta base. Nomes individuais não são publicados.',
+      tipo: 'Cruzamento',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/campanha-x-folha-2026-12-18.md',
       dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/dados/campanha-x-folha-resumo.csv'
     }, {
@@ -43,6 +44,7 @@ window.CIDADES = [
         { v: '6 temas', d: 'contas e limites fiscais, licitações suspensas, saúde, pessoal e Câmara, tributos e merenda, outros.' }
       ],
       limite: 'Matéria de portal é pista, não prova. Cada item precisa de cruzamento com documento oficial antes de virar alerta.',
+      tipo: 'Catálogo de notícias',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/catalogo-denuncias-franco.md'
     }, {
       curto: 'Portal × documentos',
@@ -54,6 +56,7 @@ window.CIDADES = [
         { v: 'R$ 690,2 mi × R$ 735,5 mi', d: 'receita e despesa orçamentárias de 2024 no Balanço Financeiro da Prefeitura.' }
       ],
       limite: 'Matéria não é prova. Onde o documento oficial integral do TCE-SP ainda não foi lido, o relatório diz.',
+      tipo: 'Cruzamento',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/cruzamento-portal-dois-pontos-2026-12-14.md'
     }, {
       curto: 'Fila do portal',
@@ -65,6 +68,7 @@ window.CIDADES = [
         { v: '0 vermelho', d: 'nenhum item desta fila atingiu alerta vermelho.' }
       ],
       limite: 'Matéria não é prova. Onde o documento integral não foi lido (consulta com captcha ou sem número de procedimento), isso é limite de acesso, não ausência.',
+      tipo: 'Cruzamento',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/cruzamento-fila-portal-dois-pontos-2026-12-14.md'
     }, {
       curto: 'e-SAJ e e-TCESP',
@@ -76,6 +80,7 @@ window.CIDADES = [
         { v: 'Não localizada', d: 'a sentença procurada no e-SAJ público.' }
       ],
       limite: 'O que não tem documento oficial público segue sem prova e não deve ser repetido como fato provado.',
+      tipo: 'Consulta',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/esaj-etcsp-2026-12-14.md'
     }, {
       curto: 'Festas e shows',
@@ -88,6 +93,7 @@ window.CIDADES = [
         { v: 'R$ 5,90 mi', d: 'na função Cultura até out/2026, abaixo de 2023 (R$ 6,82 mi) e 2024 (R$ 6,42 mi).' }
       ],
       limite: 'Não existe rubrica única de festas e shows: o objeto dos empenhos antigos é genérico, o que subconta o passado. Credores de estrutura também prestam serviços que não são festa.',
+      tipo: 'Série histórica',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/comparativo-festas-shows-2017-2026.md'
     }, {
       curto: 'IPTU e dívida ativa',
@@ -100,6 +106,7 @@ window.CIDADES = [
         { v: 'R$ 280,9 mi', d: 'de dívida ativa em 31/12/2025, contra R$ 673,0 mi um ano antes, sem explicação localizada.' }
       ],
       limite: 'Não há indício de desvio no IPTU. O portal não publica a dívida ativa por tributo e idade nem o resultado do PPI 2025.',
+      tipo: 'Verificação',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/iptu-divida-ativa-2026-12-13.md'
     }, {
       curto: 'Frota e diárias',
@@ -112,6 +119,7 @@ window.CIDADES = [
         { v: 'R$ 12.460,60', d: 'numa passagem São Paulo–Fortaleza–São Paulo da prefeita em out/2025.' }
       ],
       limite: 'Indício não é prova. A liquidação de 2026 estava incompleta na coleta. Sem os abastecimentos individuais do cartão de frota, não dá para cruzar diária com abastecimento.',
+      tipo: 'Verificação',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/metodo-conceicao-diarias-combustivel-frota-2026-12-13.md'
     }, {
       curto: 'Espaço completo',
@@ -124,6 +132,8 @@ window.CIDADES = [
         { v: '15', d: 'eventos na linha do tempo.' }
       ],
       limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+      tipo: 'Espaço completo',
+      contagem: { amarelo: 18, interno: 12 },
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/espaco-completo-2026-12-19.md'
     }]
   },
@@ -150,6 +160,7 @@ window.CIDADES = [
       ],
       alerta: { nivel: 'amarelo', texto: 'Não foi localizada decomposição pública do que foi entregue. Isso é indício e pergunta, não prova de falta de nota ou de serviço.' },
       limite: 'Valor contratado não é valor gasto. O relatório compara contratado com pago, sem decomposição por peça ou campanha.',
+      tipo: 'Verificação',
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/publicidade-2026.md',
       dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/dados/publicidade-resumo.csv'
     }, {
@@ -163,6 +174,8 @@ window.CIDADES = [
         { v: '9', d: 'eventos na linha do tempo.' }
       ],
       limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+      tipo: 'Espaço completo',
+      contagem: { amarelo: 14, interno: 6 },
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/espaco-completo-2026-12-19.md'
     }]
   },
@@ -186,6 +199,7 @@ window.CIDADES = [
           { v: 'R$ 316.372', d: 'em maio/2026, o mês mais caro: 39.842 litros em 665 abastecimentos.' }
         ],
         limite: 'O relatório não informa se os valores são empenhados, liquidados ou pagos. Consumo alto é pergunta, não prova de desvio.',
+        tipo: 'Verificação',
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md',
         dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/dados/combustivel-resumo.csv'
       },
@@ -205,6 +219,7 @@ window.CIDADES = [
           { v: '56%', d: 'ficaram abaixo de R$ 1.000 líquidos em dez/2025. O maior foi R$ 9.652,74, de uma professora efetiva antiga de 40h.' }
         ],
         limite: 'A diferença se explica por adiantamento mensal, salários baixos e professores antigos no topo. Não é, por si, irregularidade.',
+        tipo: 'Verificação',
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md',
         dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/dados/combustivel-resumo.csv'
       },
@@ -219,6 +234,8 @@ window.CIDADES = [
           { v: '23', d: 'eventos na linha do tempo.' }
         ],
         limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        tipo: 'Espaço completo',
+        contagem: { vermelho: 9, amarelo: 21, acompanhar: 4 },
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
@@ -236,6 +253,8 @@ window.CIDADES = [
           { v: '10', d: 'eventos na linha do tempo.' }
         ],
         limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        tipo: 'Espaço completo',
+        contagem: { amarelo: 6, interno: 4 },
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/caieiras/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
@@ -253,6 +272,8 @@ window.CIDADES = [
           { v: '9', d: 'eventos na linha do tempo.' }
         ],
         limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        tipo: 'Espaço completo',
+        contagem: { vermelho: 2, amarelo: 12, interno: 1 },
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/cajamar/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
@@ -270,6 +291,8 @@ window.CIDADES = [
           { v: '9', d: 'eventos na linha do tempo.' }
         ],
         limite: 'Exportação do espaço de fiscalização: alertas são indícios e perguntas, não prova. Contratado, empenhado, liquidado e pago são estágios diferentes. O nível de alerta do mapa segue alertas-publicos.md.',
+        tipo: 'Espaço completo',
+        contagem: { vermelho: 1, amarelo: 8, interno: 5 },
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/mairipora/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
