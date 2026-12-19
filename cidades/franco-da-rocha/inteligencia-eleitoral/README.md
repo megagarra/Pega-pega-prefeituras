@@ -43,3 +43,6 @@ Filtro: município TSE 64297 (FRANCO DA ROCHA), cargo VEREADOR, 1º turno.
 - Fotos oficiais: indisponíveis nesta entrega (consulta_cand não traz foto; lote de fotos do DivulgaCand não foi baixado).
 - Coordenadas: não constam no votacao_secao; geocodificar pelo endereço é etapa do frontend, sem ponto inventado aqui.
 - Identidade entre eleições por título eleitoral (hash); nome completo confere. CPF não é exposto (em 2024 vem mascarado na fonte).
+
+## Publicação neste repositório (19/12/2026)
+Base completa em CSV e JSON nesta pasta. Por limite de tamanho do envio, `votos_por_secao.csv` foi publicado dividido por ano (`votos_por_secao_2016/2020/2024.csv`, mesmos dados) e `votos_por_local.json` dividido por ano (`votos_por_local_2016/2020/2024.json`). PDF resumo, SQLite e Excel não entraram no Git (binários); ficam no acervo local e o conteúdo deles está integralmente nos CSVs/JSONs aqui. Painel interativo: Space "Inteligência Eleitoral — Franco da Rocha" na Muse.
