@@ -319,6 +319,8 @@ for (const c of CIDADES) {
   }
 }
 let matItens = null;
+const vermelho = p => p.item.nivel === 'vermelho';
+pontosItens.sort((a, b) => vermelho(a) - vermelho(b)); // vermelhos desenhados por último, por cima
 if (pontosItens.length) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pontosItens.flatMap(p => [p.x, ALT + .02, p.z]), 3));
@@ -331,20 +333,20 @@ if (pontosItens.length) {
     transparent: true, depthWrite: false, depthTest: false,
     uniforms: { uPx: { value: Math.min(devicePixelRatio, 2) }, uT: { value: 0 }, uPxKm: { value: 1 }, uRev: { value: 0 }, uSel: { value: -1 }, uCidade: { value: -1 } },
     vertexShader: `uniform float uPx, uT, uPxKm, uRev, uSel; attribute vec3 aCor; attribute float aTipo, aPulsa, aId, aFase;
-      varying vec3 vCor; varying float vTipo, vA, vSel;
+      varying vec3 vCor; varying float vTipo, vA, vSel, vPulsa;
       void main(){
-        vCor = aCor; vTipo = aTipo; vSel = step(abs(aId - uSel), .5);
+        vCor = aCor; vPulsa = aPulsa; vTipo = aTipo; vSel = step(abs(aId - uSel), .5);
         float base = clamp(uPxKm * .5, 3., 10.);
         float pulso = aPulsa * .22 * (.5 + .5 * sin(uT * 3.2 + aFase * 6.28));
-        gl_PointSize = uPx * base * (aTipo > .5 ? .85 : 1.) * (1. + pulso + vSel * .8);
+        gl_PointSize = uPx * (base + aPulsa * 3.) * (aTipo > .5 ? .85 : 1.) * (1. + aPulsa * .45 + pulso + vSel * .8);
         vA = uRev;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-    fragmentShader: `varying vec3 vCor; varying float vTipo, vA, vSel;
+    fragmentShader: `varying vec3 vCor; varying float vTipo, vA, vSel, vPulsa;
       void main(){
         vec2 c = gl_PointCoord - .5;
         if (vTipo < .5) {
           float d = length(c); if (d > .5) discard;
-          vec3 col = d > .36 ? mix(vec3(.05), vec3(1.), vSel) : vCor;
+          vec3 col = d > .36 ? mix(vec3(.05), vec3(1.), max(vSel, step(.5, vPulsa))) : vCor;
           gl_FragColor = vec4(col, vA);
         } else {
           float q = max(abs(c.x), abs(c.y)); if (q > .5) discard;
@@ -356,6 +358,46 @@ if (pontosItens.length) {
   pts.frustumCulled = false;
   pts.renderOrder = 3;
   scene.add(pts);
+}
+// Destaque dos vermelhos: onda no chão e feixe de luz vertical, visíveis de longe
+const vermelhos = pontosItens.filter(vermelho);
+let matOnda = null;
+const feixes = [];
+if (vermelhos.length) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(vermelhos.flatMap(p => [p.x, ALT + .02, p.z]), 3));
+  g.setAttribute('aFase', new THREE.Float32BufferAttribute(vermelhos.map((p, i) => i / vermelhos.length), 1));
+  matOnda = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPx: { value: Math.min(devicePixelRatio, 2) }, uT: { value: 0 }, uPxKm: { value: 1 }, uRev: { value: 0 } },
+    vertexShader: `uniform float uPx, uPxKm; attribute float aFase; varying float vFase;
+      void main(){ vFase = aFase; gl_PointSize = uPx * clamp(uPxKm * 2.6, 26., 60.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float uT, uRev; varying float vFase;
+      void main(){
+        float d = length(gl_PointCoord - .5); if (d > .5) discard;
+        float f = fract(uT * .5 + vFase), r = .08 + f * .42;
+        float a = (1. - f) * smoothstep(.05, 0., abs(d - r)) * .9 * uRev;
+        if (a < .01) discard;
+        gl_FragColor = vec4(vec3(.89, 0., .17) * a, a); }`
+  });
+  const onda = new THREE.Points(g, matOnda);
+  onda.frustumCulled = false;
+  onda.renderOrder = 2;
+  scene.add(onda);
+  const geoFeixe = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true).translate(0, .5, 0);
+  const matFeixe = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uOp: { value: 0 } },
+    vertexShader: `varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+    fragmentShader: `uniform float uOp; varying float vY; void main(){ float a = pow(1. - vY, 1.6) * .8 * uOp; gl_FragColor = vec4(vec3(.89, 0., .17) * a, a); }`
+  });
+  for (const p of vermelhos) {
+    const f = new THREE.Mesh(geoFeixe, matFeixe);
+    f.position.set(p.x, ALT, p.z);
+    f.renderOrder = 2;
+    scene.add(f);
+    feixes.push(f);
+  }
 }
 
 // ---------- Rotas entre grupos distantes ----------
@@ -904,6 +946,7 @@ $('#alca').addEventListener('click', () => { painel.classList.toggle('recolhido'
 let painelChave = null;
 function ir(h) { if (location.hash === h) aoMudar(); else location.hash = h; }
 function aoMudar(primeira) {
+  if (typeof esconderDica === 'function') esconderDica();
   const partes = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   let dest;
   if (partes[0] === 'regiao' && GRUPOS.find(g => g.id === partes[1])) {
@@ -961,7 +1004,8 @@ function itemPerto(e, raio) {
     vec.set(p.x, ALT, p.z).project(camera);
     if (vec.z > 1) continue;
     const d = Math.hypot((vec.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - vec.y) / 2 * r.height - (e.clientY - r.top));
-    if (d < dm) { dm = d; melhor = p; }
+    const dd = vermelho(p) ? d - 6 : d; // na dúvida, o vermelho ganha
+    if (dd < dm) { dm = dd; melhor = p; }
   }
   return melhor;
 }
@@ -974,6 +1018,9 @@ function mostrarDica(p, e) {
   const w = dica.offsetWidth, h = dica.offsetHeight;
   dica.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - w - 10)}px, ${Math.max(e.clientY - h - 14, 56)}px)`;
 }
+function esconderDica() { sobreItem = null; dica.hidden = true; }
+controls.addEventListener('start', esconderDica);
+canvas.addEventListener('wheel', esconderDica, { passive: true });
 const abrirItem = p => ir(`#/${p.cidade.id}/${p.rel + 1}/ler/${p.item.k}`);
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
@@ -1093,6 +1140,15 @@ function quadro() {
     u.uRev.value = Math.min(1, Math.max(0, (introT - .55) / .3));
     u.uPxKm.value = innerHeight / (2 * dist * Math.tan(camera.fov * RAD / 2));
     u.uSel.value = sobreItem ? pontosItens.indexOf(sobreItem) : -1;
+  }
+  if (matOnda) {
+    const u = matOnda.uniforms, pxKm = innerHeight / (2 * dist * Math.tan(camera.fov * RAD / 2));
+    u.uT.value = tempo;
+    u.uPxKm.value = pxKm;
+    u.uRev.value = matItens.uniforms.uRev.value;
+    const s = dist * .0007, h = dist * .07;
+    for (const f of feixes) f.scale.set(s, h, s);
+    feixes[0].material.uniforms.uOp.value = matItens.uniforms.uRev.value * (estado.ler ? .3 : 1);
   }
   for (const r of rotas) {
     r.mat.uniforms.uT.value = tempo;
