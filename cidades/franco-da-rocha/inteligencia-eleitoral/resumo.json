@@ -1,0 +1,55 @@
+{
+  "candidaturas_por_ano": {
+    "2016": 223,
+    "2020": 244,
+    "2024": 160
+  },
+  "candidatos_unicos": 492,
+  "eleitos_por_ano": {
+    "2016": 11,
+    "2020": 11,
+    "2024": 13
+  },
+  "locais_por_ano": {
+    "2016": 30,
+    "2020": 33,
+    "2024": 33
+  },
+  "secoes_por_ano": {
+    "2016": 258,
+    "2020": 252,
+    "2024": 289
+  },
+  "votos_validos_nominais_por_ano": {
+    "2016": 59039,
+    "2020": 60041,
+    "2024": 66618
+  },
+  "votos_secao_nominal_por_ano": {
+    "2016": 61576,
+    "2020": 60087,
+    "2024": 66618
+  },
+  "divergencias_validacao": 9,
+  "novos_2024": 96,
+  "renovacao": [
+    {
+      "de": 2016,
+      "para": 2020,
+      "eleitos_de": 11,
+      "eleitos_para": 11,
+      "reeleitos": 4,
+      "novos_na_camara": 7,
+      "saíram": 7
+    },
+    {
+      "de": 2020,
+      "para": 2024,
+      "eleitos_de": 11,
+      "eleitos_para": 13,
+      "reeleitos": 8,
+      "novos_na_camara": 5,
+      "saíram": 3
+    }
+  ]
+}
