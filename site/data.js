@@ -3,7 +3,8 @@
 // com a fonte oficial e a data de cobertura.
 // Regra obrigatória: todo dado novo que entra no git (relatório, CSV em dados/,
 // cruzamento, alerta, cidade nova) precisa aparecer aqui. Relatório vai em
-// "arquivo", planilha em "dados". A trava  node site/ferramentas/verificar-site.mjs
+// "arquivo", planilha em "dados", qualquer outro arquivo de cidades/ (uma
+// base de dados, por exemplo) em "base.arquivos". A trava  node site/ferramentas/verificar-site.mjs
 // roda antes de cada commit e no GitHub e barra o que ficar de fora.
 //
 // Para pôr uma prefeitura nova no mapa:

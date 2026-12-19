@@ -99,4 +99,5 @@ if (erros.length) {
   process.exit(1);
 }
 const nItens = (esperado.match(/"tipo":/g) || []).length;
-console.log(`Site em dia: ${pastas.length} cidades, ${refs.arquivo.size} relatórios, ${refs.dados.size} planilhas e ${nItens} pontos no mapa.`);
+const nBase = arquivos.filter(f => f.startsWith('cidades/') && refs.todos.has(f) && !refs.arquivo.has(f) && !refs.dados.has(f)).length;
+console.log(`Site em dia: ${pastas.length} cidades, ${refs.arquivo.size} relatórios, ${refs.dados.size} planilhas, ${nBase} arquivos de bases de dados e ${nItens} pontos no mapa.`);

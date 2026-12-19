@@ -25,7 +25,7 @@ Para pôr uma prefeitura nova no mapa:
 Cada alerta e contrato monitorado dos espaços de fiscalização (`cidades/*/relatorios/espaco-completo-*.md`) vira um ponto no mapa, dentro do limite da cidade; a posição não indica endereço. Quando um espaço mudar, rode `node site/ferramentas/gerar-itens.mjs` (gera `site/itens.js`). A trava confere se os pontos estão em dia.
 
 ### Regra: dado no git = dado no site
-Todo dado novo que entra no git precisa estar no site no mesmo commit (regra 8 de `regras.md`): relatório em `arquivo`, planilha de `dados/` em `dados`, cidade nova no mapa e alerta com o mesmo nível. A trava `node site/ferramentas/verificar-site.mjs` confere isso antes de cada commit e no GitHub a cada push. Depois de clonar, ligue a trava local uma vez:
+Todo dado novo que entra no git precisa estar no site no mesmo commit (regra 8 de `regras.md`): relatório em `arquivo`, planilha de `dados/` em `dados`, qualquer outro arquivo dentro de `cidades/` (como a base de eleições de Franco da Rocha) em `base.arquivos`, cidade nova no mapa e alerta com o mesmo nível. A trava `node site/ferramentas/verificar-site.mjs` confere isso antes de cada commit e no GitHub a cada push. Depois de clonar, ligue a trava local uma vez:
 
 ```
 git config core.hooksPath .githooks

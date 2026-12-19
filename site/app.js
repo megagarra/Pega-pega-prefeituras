@@ -901,7 +901,6 @@ const baseArq = (base, nome) => {
 };
 const nBR = v => Number(v).toLocaleString('pt-BR');
 const pctBR = v => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
-const MINUSC = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
 const nomeProprio = s => String(s).toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, (m, w, i) => (i ? w.toLowerCase() : w));
 const eleito = c => /^ELEITO/.test(c.situacao_totalizacao);
 const SITUACAO = { 'ELEITO POR QP': 'eleito por quociente partidário', 'ELEITO POR MÉDIA': 'eleito por média', SUPLENTE: 'suplente', 'NÃO ELEITO': 'não eleito' };
@@ -1057,7 +1056,7 @@ async function abrirCandidato(bt) {
     <tbody>${cs.map(x => `<tr><td>${x.ano}</td><td>${esc(x.partido_sigla)}</td><td>${esc(x.numero)}</td><td class="num">${nBR(x.votos_nominais || 0)}</td><td class="num">${x.ranking_municipal ? x.ranking_municipal + 'º' : '–'}</td><td>${esc(situacao(x))}</td></tr>`).join('')}</tbody></table></div>
     <h4>Onde teve mais votos</h4><div class="onde"><p class="nota-base">Abrindo…</p></div>`;
   const li = bt.closest('li, tr');
-  (li && li.closest('#resCand, #resLocal, .ranking') ? li.closest('.tabela') || li : bt).after(ficha);
+  if (li?.tagName === 'LI') li.append(ficha); else (li?.closest('.tabela') || bt).after(ficha);
   ficha.querySelector('.fechar-ficha').addEventListener('click', () => { ficha.remove(); bt.focus(); });
   ficha.focus({ preventScroll: true });
   ficha.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

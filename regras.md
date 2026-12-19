@@ -7,7 +7,7 @@
 5. Nada de nome, CPF ou contato de denunciante neste repositório.
 6. Só entra aqui o que estiver provado e liberado para publicação.
 7. Ninguém protocola denúncia em nome do grupo sem aprovação do mantenedor.
-8. Todo dado novo que entra no git precisa obrigatoriamente estar no site, no mesmo commit: relatório em `arquivo`, planilha de `dados/` em `dados`, cidade nova no mapa, alerta com o mesmo nível. A trava `node site/ferramentas/verificar-site.mjs` barra o commit e o push que deixarem algo de fora.
+8. Todo dado novo que entra no git precisa obrigatoriamente estar no site, no mesmo commit: relatório em `arquivo`, planilha de `dados/` em `dados`, qualquer outro arquivo dentro de `cidades/` (uma base de dados numa pasta nova, por exemplo) em `base.arquivos`, cidade nova no mapa, alerta com o mesmo nível. A trava `node site/ferramentas/verificar-site.mjs` barra o commit e o push que deixarem algo de fora.
 
 ## Sincronização com os espaços
 
