@@ -59,3 +59,7 @@ Regras para material novo:
 ## Contexto do projeto maior
 
 Este repositório também guarda a fiscalização das prefeituras da região (Franco da Rocha, Francisco Morato, Caieiras, Cajamar, Mairiporã e Conceição do Canindé). Leia `AGENTS.md` e `regras.md` na raiz antes de contribuir: indício não é prova, contratado/empenhado/liquidado/pago são estágios diferentes, e nada é denunciado ou protocolado sem ordem expressa de Alexandre.
+
+## Franco da Rocha é o piloto
+
+Ordem de Alexandre em 19/12/2026: Franco da Rocha é só o piloto. Futuramente, todas as cidades do projeto terão o mesmo que Franco da Rocha tem: espaço de fiscalização, base de inteligência eleitoral (vereadores 2016/2020/2024, votos por escola/seção, concentração, rankings), relatórios e sincronização no repositório. Cidades do projeto: Franco da Rocha, Francisco Morato, Caieiras, Cajamar, Mairiporã e Conceição do Canindé. Ao criar material de uma cidade nova, replique a estrutura de Franco da Rocha em `cidades/<cidade>/`, com a mesma pasta `inteligencia-eleitoral/` e as mesmas regras.
