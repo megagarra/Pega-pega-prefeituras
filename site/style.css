@@ -105,6 +105,8 @@ body.carregando .painel { transform: translateX(-30px); opacity: 0; }
 .meta h3 { font: 600 13px/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; color: var(--cinza); margin-bottom: 3px; }
 .ler { display: inline-block; margin-top: 16px; padding: 9px 12px; border: 1.5px solid var(--branco); font: 600 14px/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
 .ler:hover { background: var(--branco); color: #000; }
+.ler { margin-right: 8px; }
+.ler.dados { border-style: dashed; }
 .vazio-txt { margin-top: 22px; font-size: 15px; color: #cfcfcd; }
 
 /* Etiquetas presas ao 3D */

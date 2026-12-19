@@ -561,7 +561,8 @@ function relHTML(r, i, aberto) {
     }
     if (r.alerta) b += `<p class="caixa-alerta ${r.alerta.nivel}"><b>Alerta ${esc(r.alerta.nivel)}.</b> ${esc(r.alerta.texto)}</p>`;
     b += `<div class="meta"><div><h3>Fonte</h3>${esc(r.fonte)}</div><div><h3>Cobertura</h3>${esc(r.cobertura)}</div><div><h3>O que isto não prova</h3>${esc(r.limite)}</div></div>
-      <a class="ler" href="${r.arquivo}" target="_blank" rel="noopener">Ler o relatório completo</a>`;
+      <a class="ler" href="${r.arquivo}" target="_blank" rel="noopener">Ler o relatório completo</a>${r.dados ? `
+      <a class="ler dados" href="${r.dados}" target="_blank" rel="noopener">Ver os dados (CSV)</a>` : ''}`;
   }
   return `<div class="rel ${aberto ? 'aberto' : ''}"><button class="item" data-rel="${i}" aria-expanded="${aberto}"><span class="mais">${aberto ? '−' : '+'}</span><span class="nome">${esc(r.titulo)}<small>${esc(r.cobertura)}</small></span><span class="qtd"></span></button><div class="corpo">${b}</div></div>`;
 }

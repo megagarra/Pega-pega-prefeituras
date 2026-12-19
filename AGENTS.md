@@ -8,6 +8,7 @@ Você ajuda na fiscalização cidadã de prefeituras a partir de fontes oficiais
 - Cite fonte oficial e data de cobertura em toda afirmação.
 - Este repositório é público: só material provado e liberado entra aqui.
 - Achado novo vai ao mantenedor para conferência antes de publicar.
+- Todo dado novo que entra no git precisa estar no site (`site/data.js`) no mesmo commit. Rode `node site/ferramentas/verificar-site.mjs` antes de commitar.
 
 ## Sincronização obrigatória com os espaços de fiscalização
 

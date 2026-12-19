@@ -1,6 +1,10 @@
 // Dados públicos já conferidos e publicados em cidades/*/relatorios.
 // Regra: só entra aqui o que já está num relatório publicado do repositório,
 // com a fonte oficial e a data de cobertura.
+// Regra obrigatória: todo dado novo que entra no git (relatório, CSV em dados/,
+// cruzamento, alerta, cidade nova) precisa aparecer aqui. Relatório vai em
+// "arquivo", planilha em "dados". A trava  node site/ferramentas/verificar-site.mjs
+// roda antes de cada commit e no GitHub e barra o que ficar de fora.
 //
 // Para pôr uma prefeitura nova no mapa:
 //   1. acrescente a cidade abaixo com o código IBGE (ibge), lat e lon;
@@ -27,7 +31,8 @@ window.CIDADES = [
         { v: '20 de 21', d: 'em cargo comissionado ou função de coordenação; 15 admitidas em jan–fev/2025. 1 já era efetiva desde 2016.' }
       ],
       limite: 'Contratar apoiador para cargo comissionado não é crime por si. Voluntários e pagos por coligação, vereadores ou terceirizadas não aparecem nesta base. Nomes individuais não são publicados.',
-      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/campanha-x-folha-2026-12-18.md'
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/campanha-x-folha-2026-12-18.md',
+      dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/dados/campanha-x-folha-resumo.csv'
     }]
   },
   {
@@ -53,7 +58,8 @@ window.CIDADES = [
       ],
       alerta: { nivel: 'amarelo', texto: 'Não foi localizada decomposição pública do que foi entregue. Isso é indício e pergunta, não prova de falta de nota ou de serviço.' },
       limite: 'Valor contratado não é valor gasto. O relatório compara contratado com pago, sem decomposição por peça ou campanha.',
-      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/publicidade-2026.md'
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/relatorios/publicidade-2026.md',
+      dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/francisco-morato/dados/publicidade-resumo.csv'
     }]
   },
   {
@@ -76,7 +82,8 @@ window.CIDADES = [
           { v: 'R$ 316.372', d: 'em maio/2026, o mês mais caro: 39.842 litros em 665 abastecimentos.' }
         ],
         limite: 'O relatório não informa se os valores são empenhados, liquidados ou pagos. Consumo alto é pergunta, não prova de desvio.',
-        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md'
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md',
+        dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/dados/combustivel-resumo.csv'
       },
       {
         curto: 'Décimo terceiro',
@@ -94,7 +101,8 @@ window.CIDADES = [
           { v: '56%', d: 'ficaram abaixo de R$ 1.000 líquidos em dez/2025. O maior foi R$ 9.652,74, de uma professora efetiva antiga de 40h.' }
         ],
         limite: 'A diferença se explica por adiantamento mensal, salários baixos e professores antigos no topo. Não é, por si, irregularidade.',
-        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md'
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/relatorios/combustivel-e-decimo-terceiro.md',
+        dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/conceicao-do-caninde/dados/combustivel-resumo.csv'
       }
     ]
   },
