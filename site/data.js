@@ -354,6 +354,83 @@ window.CIDADES = [
         arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/mairipora/relatorios/espaco-completo-2026-12-19.md'
       }
     ]
+  },
+  { id: 'roncador', ibge: '4122503', nome: 'Roncador', uf: 'PR', lat: -24.5600, lon: -52.2202, regiao: null, alerta: 'amarelo', pasta: 'https://github.com/megagarra/Pega-pega-prefeituras/tree/main/cidades/roncador/',
+    relatorios: [
+      {
+        curto: 'Relatório inicial',
+        titulo: 'Fiscalização inicial de Roncador',
+        fonte: 'SICONFI (RREO até out/2026, RGF até jun/2026), PNCP (145 contratos 2025–2026), portal municipal, TCE-PR e Câmara.',
+        cobertura: 'Verificação em 21/12/2026',
+        fatos: [
+          { v: 'R$ 102,4 mi', d: 'de receita já até outubro/2026, puxada por transferência estadual para pavimentação.' },
+          { v: '48,96%', d: 'da RCL ajustada com pessoal em jun/2026, acima do limite de alerta de 48,6%.' },
+          { v: '0 vermelho, 7 amarelos', d: 'contando as apurações complementares de combustível e transporte escolar do mesmo dia.' }
+        ],
+        limite: 'Indício não é prova. Emendas Pix e CAUC via agregador declarado, a confirmar no oficial; folha nominal completa ainda não extraída.',
+        tipo: 'Relatório inicial',
+        contagem: { amarelo: 7 },
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/relatorios/relatorio-inicial-2026-12-21.md',
+        dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/dados/linha-de-base.csv'
+      },
+      {
+        curto: 'Combustível',
+        titulo: 'Combustível: contratos, pagamentos e preço',
+        fonte: 'Portal da Transparência municipal (Elotech), PNCP, Diário Oficial e ANP-Paraná.',
+        cobertura: 'Pagamentos até 18/12/2026',
+        fatos: [
+          { v: 'R$ 3,42 mi', d: 'pagos em combustíveis e lubrificantes em 2026 até 18/12.' },
+          { v: '90,1%', d: 'do pago de 2026 em um único fornecedor local.' },
+          { v: '17/12/2026', d: 'dispensa emergencial de 30 dias após atas vencerem sem pregão sucessor.' }
+        ],
+        limite: 'Preço contratado na média ou abaixo da ANP do mês; preço executado após reequilíbrios e abastecimento por veículo não são publicados.',
+        tipo: 'Apuração temática',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/relatorios/combustivel-2026-12-21.md',
+        dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/dados/combustivel-resumo.csv'
+      },
+      {
+        curto: 'Transporte escolar',
+        titulo: 'Transporte escolar e a F. Souza Transportes',
+        fonte: 'Portal da Transparência municipal (Elotech), PNCP, cadastro CNPJ e Câmara/SAPL.',
+        cobertura: 'Verificação em 21/12/2026; pagamentos até 09/12/2026',
+        fatos: [
+          { v: 'R$ 888.940/ano', d: '5 lotes do Pregão 130/2023, 47% do certame, para empresa aberta 3 dias depois do edital.' },
+          { v: 'R$ 2,59 mi', d: 'pagos à F. Souza de 2024 a 2026, com referência de nota nas 111 liquidações.' },
+          { v: 'R$ 4,84 → R$ 11,33/km', d: 'preço médio do pregão entre 2021 e 2024, com redesenho de linhas no meio.' }
+        ],
+        limite: 'Empresa nova licitar não é ilegal. Sem habilitação, frota real e planilha de custos públicas, não se afirma sobrepreço nem irregularidade.',
+        tipo: 'Apuração temática',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/relatorios/transporte-escolar-2026-12-21.md',
+        dados: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/dados/transporte-escolar-empresas.csv'
+      },
+      {
+        curto: 'Empresas e CNPJs',
+        titulo: 'CNPJ de todas as empresas do transporte escolar',
+        fonte: 'Contratos do Portal da Transparência municipal e cadastro CNPJ.',
+        cobertura: 'Verificação em 21/12/2026',
+        fatos: [
+          { v: '7 empresas', d: '5 prestam hoje, 2 saíram; 3 continuaram dos dois pregões.' },
+          { v: 'Correção', d: 'Timoteo arrematou os lotes 3 e 5 na ata e sumiu da homologação; não foi simples derrota no pregão.' }
+        ],
+        limite: 'CNPJ é dado cadastral público; nenhum CPF listado.',
+        tipo: 'Levantamento',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/relatorios/transporte-escolar-empresas-cnpj.md'
+      },
+      {
+        curto: 'Lote 11',
+        titulo: 'Lote 11 arrematado e sem contrato localizado',
+        fonte: 'Edital, ata, homologação, contratos, empenhos e liquidações do portal municipal; PNCP; Câmara/SAPL.',
+        cobertura: 'Apuração em 21/12/2026, execução 2024–2026',
+        fatos: [
+          { v: 'R$ 149.200', d: 'arrematado na ata de 18/01/2024 para a linha Vista Alegre (Zé Bolinho).' },
+          { v: 'R$ 0', d: 'contratado, empenhado, liquidado e pago localizáveis para a linha em 2024–2026.' },
+          { v: 'Sem ato público', d: 'localizado revogando, anulando ou explicando a exclusão entre ata e homologação.' }
+        ],
+        limite: 'Ausência de pagamento terceirizado identificado não prova que alunos não foram transportados; quem executa a linha não está provado em fonte pública.',
+        tipo: 'Apuração temática',
+        arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/roncador/relatorios/transporte-escolar-lote-11.md'
+      }
+    ]
   }
 ];
 
