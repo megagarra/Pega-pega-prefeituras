@@ -193,6 +193,24 @@ window.CIDADES = [
       tipo: 'Espaço completo',
       contagem: { amarelo: 18, interno: 12 },
       arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/espaco-completo-2026-12-19.md'
+    }, {
+      curto: 'Semana 19-24/12',
+      titulo: 'Resumo semanal 19 a 24/12/2026',
+      fonte: 'Diário Oficial municipal (21 a 23/12), Portal da Transparência GeoSiap (publicações e empenhos) e PNCP (contratações e contratos publicados de 19 a 24/12/2026).',
+      cobertura: 'Verificado em 24/12/2026; empenhos da Prefeitura até 17/12/2026 e da Câmara até 21/12/2026',
+      destaques: [
+        { t: 'R$ 62,3 mi', d: 'estimados, pavimentos (015/2026)' },
+        { t: 'R$ 20,7 mi', d: 'estimados, pavimentação (016/2026)' },
+        { t: 'Sem alerta novo', d: 'vermelho ou amarelo na semana' }
+      ],
+      fatos: [
+        { v: 'R$ 62.296.011,38', d: 'estimados na Concorrência 015/2026, manutenção de pavimentos em vias municipais, propostas até 11/01/2027. Estimado não é gasto.' },
+        { v: 'R$ 20.694.128,55', d: 'estimados na Concorrência 016/2026, pavimentação de ruas específicas, propostas até 11/01/2027.' },
+        { v: 'R$ 860.791,20', d: 'contratados com a Colab (plataforma de atendimento ao cidadão, 12 meses); empenhado um mês, R$ 71.732,60, sem liquidação nem pagamento.' }
+      ],
+      limite: 'Valores de licitação são estimados, não gasto. Perguntas de monitoramento (sobreposição entre as concorrências, divergências formais de registro) não são prova de irregularidade.',
+      tipo: 'Resumo semanal',
+      arquivo: 'https://github.com/megagarra/Pega-pega-prefeituras/blob/main/cidades/franco-da-rocha/relatorios/resumo-semanal-2026-12-24.md'
     }]
   },
   {
